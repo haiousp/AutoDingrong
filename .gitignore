@@ -1,0 +1,18 @@
+# WorkBuddy 内部数据（不是项目代码）
+.workbuddy/
+
+# 录制产出（运行时生成，不进版本管理）
+dataset/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

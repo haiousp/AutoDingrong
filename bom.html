@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自动定容装置 · 完整采购详表</title>
+<style>
+:root{--bg:#f5f7f9;--card:#fff;--ink:#1b2026;--muted:#5c6874;--line:#cbd4dd;--soft:#eef3f7;
+  --red:#c0392b;--green:#178a58;--amber:#a86a12;--blue:#1d6fb8}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 18px 60px;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14px;line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto}
+header{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:16px}
+h1{font-size:21px;font-weight:600;margin:0 0 6px}
+h2{font-size:16px;font-weight:600;margin:0 0 6px}
+h3{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--muted)}
+.sub{color:var(--muted);font-size:13px;margin:0}
+.meta{color:var(--muted);font-size:12px;margin-top:8px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0;break-inside:avoid}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600}
+td.n{white-space:nowrap;text-align:right}
+td.c{text-align:center;white-space:nowrap}
+code{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;background:var(--soft);padding:1px 4px;border-radius:4px;word-break:break-all}
+.tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:9px;white-space:nowrap}
+.must{background:#fbe4e0;color:#a32d2d;border:1px solid #e6a9a1}
+.cond{background:#fdf0d8;color:#8a5a08;border:1px solid #e6c279}
+.opt{background:#eef3f7;color:#4c5966;border:1px solid #cbd4dd}
+.have{background:#e3f4ea;color:#136c46;border:1px solid #9dd4b6}
+.rec{background:#e6f0fb;color:#185fa5;border:1px solid #a9c9e8}
+.sum td{background:var(--soft);font-weight:600}
+.note{background:var(--soft);border-left:3px solid var(--blue);border-radius:0 8px 8px 0;padding:9px 13px;margin:10px 0;font-size:13px}
+.warn{background:#fff5f2;border-left:3px solid var(--red);border-radius:0 8px 8px 0;padding:9px 13px;margin:10px 0;font-size:13px}
+ul{margin:6px 0 0;padding-left:20px}li{margin:3px 0}
+.chk{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:2px 16px}
+.chk li{font-size:12.5px}.chk input{margin-right:7px}
+.btn{font:inherit;font-size:13px;padding:7px 16px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);cursor:pointer;margin-top:10px}
+.btn:hover{background:#e2e9f0}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
+@media print{
+  body{background:#fff;padding:0;font-size:10.5px}
+  header,section{border:1px solid #bbb;border-radius:0;margin:5px 0;padding:8px 10px}
+  .noprint{display:none}h1{font-size:17px}h2{font-size:13px}
+  table{font-size:9.5px}th,td{padding:3px 4px}
+  .note,.warn{background:#fff}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>自动定容装置 · 完整采购详表</h1>
+  <p class="sub">STM32F103C8T6 + 亚博 K210 + T8 丝杆滑台 + 步进蠕动泵 ｜ 教学级低成本版 ｜ 最终下单版</p>
+  <div class="meta"><b>最终定稿 v2（原理图已确认，采购清单不变）</b>：立创·地阔星 F103C8T6 原理图显示 Type-C 的 D+/D− 直连 PA12/PA11（原生 USB），<b>板上没有 CH340</b>；另有 SWD 下载接口 H1、BOOT 拨码、5V→3.3V LDO。故 Type-C 只能供电、不能直烧，<b>ST-Link 必买</b>。K210 仍走 USART2（PA2/PA3），泵走 TIM3（PA6/PA7），PA9/PA10 空出作调试/备用串口下载。Buck 与三极管/MOS 不买；外接 USB-TTL 仅在 uart1 图传模式需要（默认板载 Type-C 零接线）。配套：assembly.html / wiring.html / README §2.4–2.7。</div>
+  <button class="btn noprint" onclick="window.print()">打印 / 存为 PDF（可勾选带去）</button>
+</header>
+
+<section>
+  <h2>价格口径与供电方案</h2>
+  <table>
+    <tr><th>档次</th><th>说明</th><th class="n">估算</th></tr>
+    <tr><td>最省档</td><td>分开买滑台+电机、泵选便宜款、砍电子秤与容量瓶（后买）、工具用家里现成的、支架与遮光罩自制</td><td class="n">约 350~390 元</td></tr>
+    <tr><td><b>推荐档（本表中值）</b></td><td>按下表「必买 + 推荐」全买，供电走方案 B（板载 Type-C，省掉 Buck）</td><td class="n"><b>约 490 元</b></td></tr>
+    <tr><td>全配齐档</td><td>带电机一体滑台、品牌一体化泵、万用表与电子秤都新买、备管/备用 A4988/工具全配</td><td class="n">约 650 元</td></tr>
+  </table>
+  <div class="note"><b>方案 B（推荐）</b>：12 V/5 A 只给两块 A4988 的 VMOT；一个<b>双口 5 V 充电器</b>分别接 K210 与 STM32 的板载 USB 口 → D2 降压模块可整块省掉。<b>方案 A</b>：12 V → Buck 5 V → STM32 的 5 V 排针 → 需买 D2。⚠️ 两种方式<b>绝不能同时用</b>，板载 USB VBUS 与 5 V 排针直连、无防倒灌。详见 wiring.html「供电方案二选一」。</div>
+  <div class="warn"><b>价格说明</b>：单价为淘宝通用件常见区间（2026-11 估），小计按区间中值估算，实际以店铺为准；运费未计入。此前口算的「约 400 元」偏乐观，本表逐项核算后推荐组合约 <b>490 元</b>。</div>
+</section>
+
+<section>
+  <h2>最终定稿 · 到底需要啥（不再变）</h2>
+  <table>
+    <tr><th style="width:110px">类别</th><th>结论</th></tr>
+    <tr><td><b>必买</b></td><td>STM32 板（图中这块）、<b>ST-Link V2</b>、两块 A4988（各带散热片）、Z 轴 42 步进 + T8 滑台 ≥150 mm（含导轨/滑块/轴承座）、一体化 42 步进蠕动泵、限位开关 ×2、<b>12 V / 5 A（60 W）电源</b>、双口 5 V/2 A USB 充电器 + 2 条线、100 µF/25 V 电解 ×2、100 nF / 10 kΩ / 100~220 Ω 元件包、常闭自锁急停、杜邦线 / XH 端子 / DC 座 / 开关、21G 针头 + 宝塔接头 + 管夹、食品级硅胶管（按泵头规格）、储液瓶 + 废液杯、M3 螺丝铜柱 + L 角码 + 亚克力板、黑白双面卡纸 + A4 白纸 + LED 光源 + 遮光罩、0.01 g 电子秤、数字万用表</td></tr>
+    <tr><td><b>不买</b></td><td>Buck 12→5 V（供电走板载 Type-C）、三极管 / MOS 管 / L298N / TB6612 / ULN2003、MaixVision（那是 K230/MaixCam 的）</td></tr>
+    <tr><td><b>可后买 / 可选</b></td><td><b>外接 USB-TTL 模块（5~8 元，仅 uart1 图传模式 / printf 调试 / 串口下载需要；默认板载 Type-C 不用买）</b>、容量瓶（打印靶标先顶上）、V 型定位块（自制）、万能板、备用 A4988、备用硅胶管、卡尺 / 烙铁 / 内六角（家里有则 0）</td></tr>
+    <tr><td><b>已有</b></td><td>亚博 K210 板 + 板载 CH340 / CanMV IDE、A4 打印靶标 <code>tools/print_target.svg</code>、CH340 驱动</td></tr>
+  </table>
+  <div class="note"><b>PC 图传（新增功能，README §0.18）</b>：<b>默认零接线</b>——直接复用板载 Type-C（CH340），不用买模块、不用接杜邦线，<b>总价 486.5 元不变</b>。电脑窗口自带串口输出面板、已接管 IDE 终端功能，因此只需开这一个程序；脚本建议存成 <code>main.py</code> 自启。只有在「想让 IDE 终端和窗口同时开着」时才需要把 <code>STREAM_PORT</code> 改成 <code>"uart1"</code> 并另接一个 USB-TTL（3 根线，+5~8 元）。板子端 <code>k210/06_stream_lcd.py</code>，PC 窗口 <code>tools/vol_monitor.py</code>。</div>
+  <div class="ok"><b>下载</b>：原理图的 SWD 接口 H1（<code>3V3 / SWDIO / SWCLK / GND</code>）→ ST-Link 必买，PC 端也是插 USB，走的是 SWD 协议。<b>Type-C 不能直烧</b>（AN2606：F103 的 ROM bootloader 只有 USART1、无 USB DFU）。<b>若想省掉 ST-Link</b>：外接 USB-TTL 到 <code>A09/A10</code> + BOOT0=1 走串口下载（8E1），这是立创官方入门手册给的方案，可行但无在线调试。<b>K210 走 USART2 的 <code>A02/A03</code></b>，泵走 <code>A06/A07</code>。<b>必买清单与总价均不变</b>。ST-Link 的价值不只是下载：开发期常驻可一键 Debug + 单步调试；定型后还能用它烧 USB bootloader，把 Type-C 变成「一根线」的升级口。软件用免费的 STM32CubeProgrammer + STM32CubeIDE。<b>例外</b>：若到货按 <code>wiring.html</code>「30 秒实测」插上 Type-C 后自己出现了 COM 口或 DFU 设备，说明该板可直接 USB 下载，<b>A2 可省、A3 不必买</b>。详见「烧录方式 / 通信与供电 / 想只用一根 Type-C 线」。</div>
+</section>
+
+<section>
+  <h2>A · 主控与下载</h2>
+  <table>
+    <tr><th style="width:32px">#</th><th>部件与规格要点</th><th>淘宝搜索关键词</th><th class="c">数量</th><th class="n">单价</th><th class="n">小计</th><th class="c">标记</th><th class="c">已买</th></tr>
+    <tr><td>A1</td><td><b>STM32F103C8T6 最小系统板</b><br>IO 为 3.3 V，板载 LDO 转 3.3 V。<b>原理图已确认：Type-C 的 D+/D− → PA12/PA11（原生 USB），板上无 CH340</b>，故只能供电 + 原生 USB，Type-C 不能直接烧录；PA9/PA10 是干净排针。该板为双 USB 座版本，排针含 <code>A09/A10</code>、<code>RST</code>、<code>+5V</code>、<code>3V3</code>、<code>GND</code>、<code>BAT</code>，底部有 SWD 四针</td><td><code>STM32F103C8T6 最小系统板 Type-C</code></td><td class="c">1</td><td class="n">12~18</td><td class="n">15</td><td class="c"><span class="tag must">必买</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>A2</td><td><b>ST-Link V2</b><br>SWD 下载/调试器。<b>定稿：必买</b>。原理图明确有 <b>SWD 下载接口 H1</b>（3V3/SWDIO/SWCLK/GND），而 Type-C 是原生 USB、按 AN2606 的 F103 无 ROM USB DFU <b>不能直烧</b> —— SWD 是这块板唯一能在线调试的主下载通道（串口下载可省此项，但无调试）。配套软件：STM32CubeProgrammer（验证/烧录）+ STM32CubeIDE（写码），均免费。接法见 <code>wiring.html</code>「原理图确认 / 烧录实操」</td><td><code>ST-Link V2 SWD 下载器</code></td><td class="c">1</td><td class="n">8~15</td><td class="n">12</td><td class="c"><span class="tag must">必买</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>A3</td><td><b>外接 USB-TTL CH340 模块 —— 可选，非必需</b><br>主下载走 ST-Link SWD，不需要它。若想省掉 ST-Link，可用它走串口下载（<code>A09/A10</code>、BOOT0=1、BOOT1=0、8E1，<b>立创官方入门手册即此法</b>）；或以后做 printf 调试。代价是每次拨 BOOT0、无在线调试。<b>不影响必买清单与总价</b>。注意 K210 亚博板的板载 CH340（COM9）只服务 K210，不能拿来烧 STM32</td><td><code>CH340 USB转TTL 模块</code></td><td class="c">0~1</td><td class="n">5~8</td><td class="n">0</td><td class="c"><span class="tag opt">可选</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>A4</td><td>亚博 K210 视觉开发板 + Type-C 数据线<br>固件 CanMV_Yahboom / MicroPython 2.1.1，已跑通</td><td>—</td><td class="c">1</td><td class="n">0</td><td class="n">0</td><td class="c"><span class="tag have">已有</span></td><td class="c"><input type="checkbox" checked></td></tr>
+    <tr class="sum"><td colspan="5">A 组小计（必买）</td><td class="n">27</td><td colspan="2"></td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>B · Z 轴（相机升降）</h2>
+  <table>
+    <tr><th style="width:32px">#</th><th>部件与规格要点</th><th>淘宝搜索关键词</th><th class="c">数量</th><th class="n">单价</th><th class="n">小计</th><th class="c">标记</th><th class="c">已买</th></tr>
+    <tr><td>B1</td><td><b>T8 丝杆直线滑台，有效行程 ≥150 mm</b><br>必须含直线导轨 + 滑块 + 两端轴承座；导程 T8×2（2 mm，精细）或 T8×8（8 mm，便宜常见）都够；别买只有丝杆没轨道的</td><td><code>T8 丝杆滑台 150mm 直线导轨 42步进</code></td><td class="c">1</td><td class="n">55~110</td><td class="n">82</td><td class="c"><span class="tag must">必买</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>B2</td><td><b>NEMA17 42 步进电机（Z 轴）</b><br>2 相 4 线、1.8°（200 步/转）、额定 1.2~1.5 A、保持转矩 ≥0.4 N·m；买「带电机一体滑台」则不用单买</td><td><code>42步进电机 1.8度 1.5A 两相四线 0.4N.m</code></td><td class="c">0~1</td><td class="n">22~32</td><td class="n">27</td><td class="c"><span class="tag cond">条件</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>B3</td><td>联轴器 5→8 mm + 42 步进电机支架<br>滑台与电机分开买时才需要</td><td><code>42步进 联轴器5mm 电机支架</code></td><td class="c">0~1</td><td class="n">8~15</td><td class="n">11</td><td class="c"><span class="tag cond">条件</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>B4</td><td>限位开关 ×2<br>上限位 + 下限位/零位；机械微动最便宜，或槽型光耦</td><td><code>微动开关 KW12-3</code> / <code>槽型光耦 限位开关</code></td><td class="c">2</td><td class="n">3~8</td><td class="n">5.5</td><td class="c"><span class="tag must">必买</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>B5</td><td><b>A4988 步进驱动模块（Z 轴）</b><br>必须带散热片；DRV8825 可替换（贵几元、1/32 细分）</td><td><code>A4988 步进电机驱动模块 带散热片</code></td><td class="c">1</td><td class="n">6~12</td><td class="n">9</td><td class="c"><span class="tag must">必买</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr class="sum"><td colspan="5">B 组小计（分开买滑台+电机）</td><td class="n">134.5</td><td colspan="2">买带电机一体模组时约 115~160</td></tr>
+  </table>
+  <div class="note">导程决定 <code>config.py</code> 的 <code>z_um_per_step</code>：T8×2 → <code>0.625</code>；T8×8 → <code>2.5</code>（1/16 细分，3200 微步/转）。</div>
+</section>
+
+<section>
+  <h2>C · 加液机构</h2>
+  <table>
+    <tr><th style="width:32px">#</th><th>部件与规格要点</th><th>淘宝搜索关键词</th><th class="c">数量</th><th class="n">单价</th><th class="n">小计</th><th class="c">标记</th><th class="c">已买</th></tr>
+    <tr><td>C1</td><td><b>一体化 42 步进蠕动泵（首选）</b><br>3 滚轮、透明 PC 盖、手拧螺丝快换管；典型 1.5 mL/转、0~400 mL/min、配 6.4×9.6 mm 管、电机约 30 W。含电机，省掉自己配泵头与联轴器</td><td><code>42步进蠕动泵 G928SM</code> / <code>步进蠕动泵 定量加液</code></td><td class="c">1</td><td class="n">60~120</td><td class="n">90</td><td class="c"><span class="tag must">必买</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>C1'</td><td><b>备选：蠕动泵头 + 42 步进（分开买）</b><br>用 1.6 / 2.4 mm 细管，单滴更小；与 C1 <b>二选一</b></td><td><code>蠕动泵头 3滚轮 步进电机 细硅胶管</code></td><td class="c">1+1</td><td class="n">67~107</td><td class="n">—</td><td class="c"><span class="tag opt">备选</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>C2</td><td><b>食品级铂金硫化硅胶管 2~3 m</b><br>规格必须匹配泵头（6.4×9.6 或 2.4×4.8）；管子是耗材，会老化变硬导致流量漂移，多买备用</td><td><code>硅胶管 6.4x9.6</code> 或 <code>硅胶管 2.4x4.8</code></td><td class="c">1 卷</td><td class="n">10~20</td><td class="n">15</td><td class="c"><span class="tag must">必买</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>C3</td><td>21G 平口针头滴嘴 + 宝塔接头 + 管夹<br>让液体沿瓶颈内壁流下，避免冲击起波纹与挂壁</td><td><code>21G 平口针头</code> / <code>硅胶管 宝塔接头</code></td><td class="c">1 套</td><td class="n">5~10</td><td class="n">7.5</td><td class="c"><span class="tag must">必买</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>C4</td><td>储液瓶 + 废液杯</td><td><code>洗瓶</code> / <code>广口试剂瓶</code></td><td class="c">各 1</td><td class="n">5~10</td><td class="n">7.5</td><td class="c"><span class="tag must">必买</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>C5</td><td><b>A4988 步进驱动模块（泵）</b><br>⚠️ 两台电机 = 两块驱动，最容易漏买的一块</td><td><code>A4988 步进电机驱动模块 带散热片</code></td><td class="c">1</td><td class="n">6~12</td><td class="n">9</td><td class="c"><span class="tag must">必买</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr class="sum"><td colspan="5">C 组小计（选 C1 一体化泵）</td><td class="n">129</td><td colspan="2">选 C1' 时约 106~146</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>D · 电源与电气</h2>
+  <table>
+    <tr><th style="width:32px">#</th><th>部件与规格要点</th><th>淘宝搜索关键词</th><th class="c">数量</th><th class="n">单价</th><th class="n">小计</th><th class="c">标记</th><th class="c">已买</th></tr>
+    <tr><td>D1</td><td><b>12 V / 5 A（60 W）开关电源</b><br>⚠️ 2~3 A 不够：两台 42 步进 + 泵峰值会拉垮电源导致重启</td><td><code>12V 5A 开关电源 60W</code></td><td class="c">1</td><td class="n">25~40</td><td class="n">32</td><td class="c"><span class="tag must">必买</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>D2</td><td>DC-DC 降压 12→5 V（LM2596 / Mini560）<br><b>仅方案 A 需要</b>；方案 B 用 STM32 板载 Type-C 供电可整块省掉</td><td><code>LM2596 降压模块</code> / <code>Mini560</code></td><td class="c">0~1</td><td class="n">5~10</td><td class="n">0</td><td class="c"><span class="tag cond">方案A</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>D3</td><td><b>双口 5 V/2 A USB 充电器 + 2 条 USB 线</b><br>一口给 K210，一口给 STM32 板载 USB；用隔离充电器，不要长期用 PC USB 口</td><td><code>双口 USB 充电器 5V2A</code></td><td class="c">1</td><td class="n">0~20</td><td class="n">10</td><td class="c"><span class="tag must">必买</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>D4</td><td><b>100 µF / 25 V 电解电容</b><br>⚠️ 每块 A4988 的 VMOT–GND 各并一颗，紧靠模块；不加会被上电浪涌击穿驱动。注意极性 + 朝 VMOT</td><td><code>100uF 25V 电解电容</code></td><td class="c">4</td><td class="n">2~5</td><td class="n">3.5</td><td class="c"><span class="tag must">必买</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>D5</td><td>100 nF 陶瓷 ×10、10 kΩ ×4、100~220 Ω ×4<br>逻辑去耦 / 限位上拉与 RC 防抖 / UART 串阻</td><td><code>常用 电阻电容 元件包</code></td><td class="c">1 包</td><td class="n">5~10</td><td class="n">7.5</td><td class="c"><span class="tag must">必买</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>D6</td><td>散热片 ×2（A4988 用）<br>通常随模块附送；电流 >1 A 必配</td><td><code>A4988 散热片</code></td><td class="c">2</td><td class="n">0~5</td><td class="n">2.5</td><td class="c"><span class="tag cond">条件</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>D7</td><td><b>常闭自锁急停按钮</b><br>串在泵驱动的 12 V 回路，硬件级断泵，不依赖软件</td><td><code>急停按钮 自锁 常闭</code></td><td class="c">1</td><td class="n">5~10</td><td class="n">7.5</td><td class="c"><span class="tag must">必买</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>D8</td><td>杜邦线套装 / XH2.54 端子 / DC 插座 / 电源开关 / 热缩管<br>电机相线用较粗 4 芯线（可用网线段）</td><td><code>杜邦线 套装 XH2.54 端子</code></td><td class="c">1 套</td><td class="n">15~25</td><td class="n">20</td><td class="c"><span class="tag must">必买</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>D9</td><td>万能板 / 面包板（先搭验证再焊死）</td><td><code>7x9 万能板</code></td><td class="c">1</td><td class="n">3~6</td><td class="n">4.5</td><td class="c"><span class="tag opt">可选</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>D10</td><td>0.01 g 电子秤<br>称重法标定 <code>k_pump</code>（mL/微步），教学级最省事</td><td><code>0.01g 电子秤</code></td><td class="c">1</td><td class="n">20~35</td><td class="n">27.5</td><td class="c"><span class="tag rec">推荐</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>D11</td><td><b>数字万用表</b><br>⚠️ 调 A4988 的 Vref 必需；家里有则 0 元</td><td><code>数字万用表</code></td><td class="c">1</td><td class="n">0~45</td><td class="n">0</td><td class="c"><span class="tag must">必需</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>D12</td><td>自恢复保险丝 2~3 A（12 V 回路保护）</td><td><code>自恢复保险丝 3A</code></td><td class="c">1</td><td class="n">2~5</td><td class="n">3.5</td><td class="c"><span class="tag opt">可选</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr class="sum"><td colspan="5">D 组小计（方案 B，万用表已有）</td><td class="n">118.5</td><td colspan="2">方案 A 再加 Buck 约 +7.5</td></tr>
+  </table>
+  <div class="warn"><b>不用买</b>：三极管、MOS 管、L298N、TB6612、ULN2003。A4988 内部已含 MOSFET H 桥 + 恒流斩波，STM32 的 3.3 V 逻辑信号直连即可。只有改用 12 V 直流有刷泵才需要 N-MOS + 续流二极管，但那种泵慢滴不准，本项目不采用。</div>
+</section>
+
+<section>
+  <h2>E · 机械 / 光学 / 工具</h2>
+  <table>
+    <tr><th style="width:32px">#</th><th>部件与规格要点</th><th>淘宝搜索关键词</th><th class="c">数量</th><th class="n">单价</th><th class="n">小计</th><th class="c">标记</th><th class="c">已买</th></tr>
+    <tr><td>E1</td><td>M3/M4 螺丝螺母 + 铜柱 + L 角码 + 亚克力板<br>把 K210 固定到滑台滑块、做瓶位底座与相机支架</td><td><code>M3 螺丝螺母 铜柱 套装</code> / <code>亚克力板</code></td><td class="c">1 套</td><td class="n">20~35</td><td class="n">27.5</td><td class="c"><span class="tag must">必买</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>E2</td><td>V 型定位块（容量瓶重复定位）<br>木板/亚克力自制即可</td><td>—</td><td class="c">1</td><td class="n">0~10</td><td class="n">5</td><td class="c"><span class="tag opt">可选</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>E3</td><td>黑白双面卡纸 + A4 白纸（漫射）+ LED 条光/台灯 + 纸盒遮光罩<br>侧光与背光两套都试，选屏幕 <code>S</code> 值最大的</td><td><code>LED 条形光源 12V</code> / <code>黑卡纸 A4</code></td><td class="c">1 套</td><td class="n">15~30</td><td class="n">22.5</td><td class="c"><span class="tag must">必买</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>E4</td><td>电烙铁 + 焊锡 + 内六角 + 卡尺<br>家里有则 0 元</td><td>—</td><td class="c">1 套</td><td class="n">0~40</td><td class="n">0</td><td class="c"><span class="tag opt">可选</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>E5</td><td>容量瓶 50 / 100 / 250 mL（B 级教学）<br>到货后再买也行，本轮视觉调试用打印靶标代替</td><td><code>容量瓶 100mL B级</code></td><td class="c">1~2</td><td class="n">15~30</td><td class="n">22.5</td><td class="c"><span class="tag cond">可后买</span></td><td class="c"><input type="checkbox"></td></tr>
+    <tr><td>E6</td><td>A4 打印靶标<br>项目里已有 <code>tools/print_target.svg</code>，100% 原尺寸打印，无需购买</td><td>—</td><td class="c">1</td><td class="n">0</td><td class="n">0</td><td class="c"><span class="tag have">已有</span></td><td class="c"><input type="checkbox" checked></td></tr>
+    <tr class="sum"><td colspan="5">E 组小计</td><td class="n">77.5</td><td colspan="2">容量瓶后买则约 55</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>合计</h2>
+  <table>
+    <tr><th>组别</th><th>内容</th><th class="n">小计（推荐组合 / 方案 B）</th></tr>
+    <tr><td>A</td><td>主控与下载（K210 已有）</td><td class="n">27</td></tr>
+    <tr><td>B</td><td>Z 轴滑台 + 42 步进 + 限位 + A4988</td><td class="n">134.5</td></tr>
+    <tr><td>C</td><td>一体化步进蠕动泵 + 管路 + 第二块 A4988</td><td class="n">129</td></tr>
+    <tr><td>D</td><td>12 V 5 A 电源、双口充电器、电容电阻、急停、线材、电子秤</td><td class="n">118.5</td></tr>
+    <tr><td>E</td><td>支架螺丝、光源遮光、容量瓶</td><td class="n">77.5</td></tr>
+    <tr class="sum"><td colspan="2">合计（含容量瓶、电子秤，万用表/工具假设已有）</td><td class="n">约 486.5 元</td></tr>
+    <tr><td colspan="2">方案 A 增项（买 Buck 12→5 V，D3 可换单口充电器）</td><td class="n">+ 约 5</td></tr>
+    <tr><td colspan="2">若万用表、烙铁、卡尺都需新买</td><td class="n">+ 约 60~90</td></tr>
+  </table>
+  <div class="note"><b>省钱顺序</b>：① 容量瓶后买（−22.5）② 电子秤改用实验室现有量筒标定（−27.5）③ 支架/遮光罩用纸盒与边角料自制（−20）④ 滑台与电机分开买、泵选基础款（−30~50）→ 最省约 <b>350~390 元</b>。<b>不建议砍</b>：12 V 5 A 电源、两颗 100 µF、急停按钮。ST-Link 仅在「确认板载 CH340 且 TX/RX 可断开」时才可用串口下载替代。</div>
+</section>
+
+<section>
+  <h2>最容易买错 / 漏买的 10 件事</h2>
+  <ul>
+    <li><b>电源要 12 V 5 A / 60 W</b>，不是 2~3 A；两台 42 步进加泵峰值会掉压重启。</li>
+    <li><b>A4988 要买两块</b>（Z 轴一块、泵一块），且都要带散热片。</li>
+    <li><b>100 µF / 25 V 电解电容至少两颗</b>，每个 A4988 的 VMOT–GND 各一颗；不加会击穿驱动。</li>
+    <li><b>42 步进是 2 相 4 线、1.8°、1.2~1.5 A</b>；别买成 28BYJ-48 五线四相减速电机（拖不动丝杆），也别买 ULN2003 驱动板。</li>
+    <li><b>滑台必须含直线导轨 + 滑块 + 两端轴承座，行程 ≥150 mm</b>；只有丝杆和滑块的「伪滑台」会晃。</li>
+    <li><b>硅胶管规格必须匹配泵头</b>：一体化泵常见 6.4×9.6 mm；细管泵头用 1.6 / 2.4 mm。买前问清店家。</li>
+    <li><b>原理图已确认：这块板没有板载 CH340</b>。Type-C 的 D+/D− 直连 PA12/PA11（原生 USB，配 1.5K 上拉），按 AN2606 的 F103 ROM bootloader 只有 USART1、<b>没有 USB DFU</b>，因此 Type-C 只能供电、不能直烧。此前口头说的 CH340 是 K210 亚博板的（COM9），别搞混。</li>
+    <li><b>本板不存在 CH340 抢线问题</b>（原理图上没有该芯片，PA9/PA10 是干净排针）。v2 把 K210 放 USART2 的作用是<b>留出 PA9/PA10 作 printf 调试与备用串口下载口</b>。ST-Link 走原理图标注的 SWD 接口 H1，属于必买件。</li>
+    <li><b>确认 STM32 板是 Type-C 还是 Micro-USB</b>，买对应的线；选方案 B 就别再买 Buck 或把 5 V 接到排针。</li>
+    <li><b>不用买三极管 / MOS 管 / L298N / TB6612 / ULN2003</b>，也别下 MaixVision（那是 K230/MaixCam 的，不支持 K210）。</li>
+  </ul>
+</section>
+
+<section>
+  <h2>到货验收清单</h2>
+  <ul class="chk">
+    <li><input type="checkbox">万用表量 12 V 电源输出 11.8~12.3 V</li>
+    <li><input type="checkbox">板载 USB 5 V 与 STM32 3.3 V 轨正常（3.2~3.4 V）</li>
+    <li><input type="checkbox">确认只用了一种 STM32 供电方式，5 V 排针无外部电压</li>
+    <li><input type="checkbox">两块 A4988 的 100 µF 电容极性正确、紧靠模块</li>
+    <li><input type="checkbox">万用表调 Vref 到 0.8~0.96 V（Rsense = R100 时）</li>
+    <li><input type="checkbox">RST↔SLP 短接、MS1/2/3 全部接 3.3 V（不悬空）</li>
+    <li><input type="checkbox">万用表蜂鸣档找出 42 步进的两组相线</li>
+    <li><input type="checkbox">K210 UART 短接 TX/RX 自发自收成功</li>
+    <li><input type="checkbox">ST-Link SWD 能识别芯片，BOOT0 = 0</li>
+    <li><input type="checkbox">限位触发电平 3.3 V → 0 V，EXTI 能进中断</li>
+    <li><input type="checkbox">急停按下后泵驱动的 VMOT 确实断电</li>
+    <li><input type="checkbox">液路灌泵排气完成，管口无气泡</li>
+    <li><input type="checkbox">Z 轴空载跑完全行程，不撞限位、相机不掉</li>
+    <li><input type="checkbox">所有 GND 在星型共地点导通</li>
+  </ul>
+</section>
+
+<footer>完整采购详表 · 与 assembly.html / wiring.html / README §2.4–2.7 配套 ｜ 单价为估算，下单以店铺实价为准</footer>
+
+</div>
+</body>
+</html>

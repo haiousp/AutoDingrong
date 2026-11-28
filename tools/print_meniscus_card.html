@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>容量瓶液面读数卡 · A4 打印稿</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #fff; color: #000; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+  .page { position: relative; width: 210mm; height: 297mm; overflow: hidden; }
+  .abs { position: absolute; }
+  h1 { font-size: 15pt; font-weight: 600; margin: 0 0 2mm 0; }
+  .sub { font-size: 9.5pt; line-height: 1.5; }
+  .card { position: absolute; }
+  .cap { font-size: 9pt; line-height: 1.45; }
+  .cap b { font-size: 10pt; }
+  ol { font-size: 10.5pt; line-height: 1.75; margin: 0; padding-left: 6mm; }
+  .foot { font-size: 8.5pt; color: #444; }
+  @media screen {
+    .page { box-shadow: 0 0 0 1px #ddd; margin: 8mm auto; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="abs" style="left:15mm; top:10mm; width:180mm;">
+    <h1>容量瓶液面读数卡 · A4 打印稿</h1>
+    <div class="sub">打印：A4 纵向 · 缩放 100%（实际大小）· 边距「无」· 关闭页眉页脚 · <b>勾选「背景图形」</b>。打印后先量下方 50 mm 校验尺。</div>
+  </div>
+
+  <div class="card" style="left:15mm; top:32mm;">
+    <svg width="80mm" height="110mm" viewBox="0 0 80 110" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="80" height="50" fill="#000000"/>
+      <rect x="0" y="50" width="80" height="60" fill="#ffffff"/>
+      <rect x="0.4" y="0.4" width="79.2" height="109.2" fill="none" stroke="#888888" stroke-width="0.3" stroke-dasharray="1.5 1.5"/>
+      <rect x="1" y="78.5" width="3" height="3" fill="#000000"/>
+      <rect x="76" y="78.5" width="3" height="3" fill="#000000"/>
+    </svg>
+  </div>
+
+  <div class="card" style="left:115mm; top:32mm;">
+    <svg width="80mm" height="110mm" viewBox="0 0 80 110" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="80" height="110" fill="#ffffff"/>
+      <rect x="0" y="4" width="80" height="6" fill="#000000"/>
+      <rect x="0" y="19" width="80" height="6" fill="#000000"/>
+      <rect x="0" y="34" width="80" height="6" fill="#000000"/>
+      <rect x="0" y="49" width="80" height="6" fill="#000000"/>
+      <rect x="0.4" y="0.4" width="79.2" height="109.2" fill="none" stroke="#888888" stroke-width="0.3" stroke-dasharray="1.5 1.5"/>
+      <rect x="1" y="78.5" width="3" height="3" fill="#000000"/>
+      <rect x="76" y="78.5" width="3" height="3" fill="#000000"/>
+    </svg>
+  </div>
+
+  <div class="abs cap" style="left:15mm; top:144mm; width:80mm;">
+    <b>① 首选 · 单边界</b><br>
+    整张只有 1 条黑白边界，抢峰风险最低。<br>
+    液面移动范围大时，上下挪一下纸片。
+  </div>
+  <div class="abs cap" style="left:115mm; top:144mm; width:80mm;">
+    <b>② 备用 · 4 条稀疏边界</b><br>
+    覆盖更大的液面移动范围，不用挪纸。<br>
+    边界多，初始寻线被抢峰的风险更高。
+  </div>
+
+  <div class="abs" style="left:15mm; top:166mm; width:180mm;">
+    <div class="sub" style="margin-bottom:2mm;"><b>50 mm 校验尺</b> —— 打印后用尺子量，两端竖线间距应为 50 mm，误差 &gt;1 mm 说明缩放不对，请重打。</div>
+    <svg width="50mm" height="10mm" viewBox="0 0 50 10" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0.3 1 V9 M49.7 1 V9 M0.3 5 H49.7" fill="none" stroke="#000000" stroke-width="0.4"/>
+    </svg>
+  </div>
+
+  <div class="abs" style="left:15mm; top:184mm; width:180mm;">
+    <div class="sub" style="font-weight:600; margin-bottom:2mm;">怎么贴（一次只改这一个变量）</div>
+    <ol>
+      <li>沿虚线剪下卡片，贴在容量瓶<b>正后方</b>，图案面朝摄像头，纸尽量贴紧瓶后壁（越近，弯月面折射越锐利）。</li>
+      <li>卡片<b>顶部朝瓶口</b>；黑白边界必须水平、与刻线平行。左右两个小黑方块是<b>刻线高度对准标记</b>，把它俩对到瓶颈刻线上。</li>
+      <li>上下微调纸片，让最靠近液面的那条黑白边界落在<b>液面下方约 1~2 mm</b>。弯月面会把这条边界折成一条深色月牙，那就是要找的液面线。</li>
+      <li>光源、曝光、增益<b>全部先别动</b>，只加这一张纸。刻线 <code>sig</code> 应基本不变，<code>liq</code> 应上升，<code>delta</code> 不再是焊死的 −21.5。</li>
+      <li>若 <code>lock</code> 开始锁到条纹上（初始寻线被抢峰）：优先改用卡片 ①，或把纸整体下移让边界离刻线更远；仍不行就给算法加 ROI 隔离。</li>
+      <li>不要用手机 / 显示器显示这张图当背景（摩尔纹 + 刷新会污染行均值），必须打印成纸。</li>
+    </ol>
+  </div>
+
+  <div class="abs foot" style="left:15mm; top:281mm; width:180mm;">
+    AutoDingrong · K210 定容视觉 · 读数卡 v1 · 卡片尺寸 80 × 110 mm · 刻线对准线距卡片顶边 80 mm · 最近黑白边界距刻线 25~30 mm
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+  <rect x="0" y="0" width="210" height="297" fill="#ffffff"/>
+  <rect x="8" y="8" width="194" height="281" fill="none" stroke="#cccccc" stroke-width="0.3"/>
+
+  <text x="14" y="18" font-family="sans-serif" font-size="5" fill="#111111">自动定容 · 视觉调试靶标 v2</text>
+  <text x="14" y="25" font-family="sans-serif" font-size="3" fill="#555555">容量瓶到货前用它代替：水平线=刻度线，下凹曲线=弯月面，等距线组=px/mm 标定</text>
+  <text x="14" y="31" font-family="sans-serif" font-size="3" fill="#555555">v2 修正：瓶颈区缩到 40 mm 以匹配 ROI 128 px；A/B 间距 25 mm 保证同框；下凹改 4 mm 贴近真实弯月面</text>
+
+  <text x="14" y="40" font-family="sans-serif" font-size="3.2" fill="#111111">主靶标区：沿虚线剪下贴到卡片上，可上下平移模拟液面上升</text>
+  <rect x="60" y="44" width="90" height="92" fill="none" stroke="#999999" stroke-width="0.4" stroke-dasharray="3 2"/>
+  <text x="63" y="52" font-family="sans-serif" font-size="2.8" fill="#777777">模拟瓶颈区 40 mm</text>
+  <line x1="85" y1="56" x2="85" y2="132" stroke="#bbbbbb" stroke-width="0.3" stroke-dasharray="2 2"/>
+  <line x1="125" y1="56" x2="125" y2="132" stroke="#bbbbbb" stroke-width="0.3" stroke-dasharray="2 2"/>
+
+  <text x="14" y="68" font-family="sans-serif" font-size="3.2" fill="#111111">A  模拟刻度线：水平细线 0.5 mm</text>
+  <line x1="85" y1="70" x2="125" y2="70" stroke="#000000" stroke-width="0.5"/>
+  <text x="128" y="71" font-family="sans-serif" font-size="2.6" fill="#777777">y = 70 mm</text>
+
+  <text x="14" y="92" font-family="sans-serif" font-size="3.2" fill="#111111">B  模拟凹液面：中心比两侧低 4 mm，线宽 1.5 mm</text>
+  <path d="M85,95 Q105,103 125,95" fill="none" stroke="#000000" stroke-width="1.5"/>
+  <text x="128" y="100" font-family="sans-serif" font-size="2.6" fill="#777777">最低点在中央</text>
+
+  <text x="14" y="118" font-family="sans-serif" font-size="2.9" fill="#555555">A 与 B 相距约 25 mm：拍摄时务必让两者同时落在画面中央 ROI 内</text>
+  <text x="14" y="128" font-family="sans-serif" font-size="2.9" fill="#555555">调整工作距，使 40 mm 瓶颈区约占满画面中央 128 px（约 3.2 px/mm）</text>
+
+  <text x="14" y="152" font-family="sans-serif" font-size="3.2" fill="#111111">C  5 mm 等距标尺：单独移到画面中央，用于标定 px/mm</text>
+  <line x1="85" y1="160" x2="125" y2="160" stroke="#000000" stroke-width="0.3"/>
+  <line x1="85" y1="165" x2="125" y2="165" stroke="#000000" stroke-width="0.3"/>
+  <line x1="85" y1="170" x2="125" y2="170" stroke="#000000" stroke-width="0.3"/>
+  <line x1="85" y1="175" x2="125" y2="175" stroke="#000000" stroke-width="0.3"/>
+  <line x1="85" y1="180" x2="125" y2="180" stroke="#000000" stroke-width="0.3"/>
+  <line x1="85" y1="185" x2="125" y2="185" stroke="#000000" stroke-width="0.3"/>
+  <line x1="85" y1="190" x2="125" y2="190" stroke="#000000" stroke-width="0.3"/>
+  <line x1="85" y1="195" x2="125" y2="195" stroke="#000000" stroke-width="0.3"/>
+  <line x1="85" y1="200" x2="125" y2="200" stroke="#000000" stroke-width="0.3"/>
+  <line x1="85" y1="205" x2="125" y2="205" stroke="#000000" stroke-width="0.3"/>
+  <line x1="85" y1="210" x2="125" y2="210" stroke="#000000" stroke-width="0.3"/>
+  <text x="128" y="161" font-family="sans-serif" font-size="2.6" fill="#777777">0</text>
+  <text x="128" y="181" font-family="sans-serif" font-size="2.6" fill="#777777">20 mm</text>
+  <text x="128" y="201" font-family="sans-serif" font-size="2.6" fill="#777777">40 mm</text>
+
+  <text x="14" y="228" font-family="sans-serif" font-size="3.2" fill="#111111">D  对焦检查线组：线宽递增，最细一条能分辨即对焦合格</text>
+  <line x1="85" y1="238" x2="125" y2="238" stroke="#000000" stroke-width="0.2"/>
+  <line x1="85" y1="244" x2="125" y2="244" stroke="#000000" stroke-width="0.4"/>
+  <line x1="85" y1="250" x2="125" y2="250" stroke="#000000" stroke-width="0.8"/>
+  <line x1="85" y1="256" x2="125" y2="256" stroke="#000000" stroke-width="1.5"/>
+  <text x="128" y="239" font-family="sans-serif" font-size="2.6" fill="#777777">0.2</text>
+  <text x="128" y="245" font-family="sans-serif" font-size="2.6" fill="#777777">0.4</text>
+  <text x="128" y="251" font-family="sans-serif" font-size="2.6" fill="#777777">0.8</text>
+  <text x="128" y="257" font-family="sans-serif" font-size="2.6" fill="#777777">1.5 mm</text>
+
+  <text x="14" y="275" font-family="sans-serif" font-size="2.8" fill="#555555">打印：A4，缩放 100% / 实际大小，勿勾选「适合页面」；打印后用尺子核对 C 区确为 5 mm 间距</text>
+  <text x="14" y="282" font-family="sans-serif" font-size="2.8" fill="#555555">注意：C 区与主靶标区相距较远，QVGA 视野装不下；标定时需单独移动纸张或相机</text>
+</svg>

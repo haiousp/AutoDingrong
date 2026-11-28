@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自动定容装置 · 组装与接线图</title>
+<style>
+:root{
+  --bg:#f5f7f9; --card:#ffffff; --ink:#1b2026; --muted:#5c6874; --line:#cbd4dd;
+  --red:#c0392b; --blue:#1d6fb8; --green:#178a58; --amber:#b5791a; --purple:#6b4fa8;
+  --soft:#eef3f7;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 18px 60px;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:14px;line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto}
+header{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:16px}
+h1{font-size:21px;font-weight:600;margin:0 0 6px}
+h2{font-size:16px;font-weight:600;margin:0 0 4px}
+h3{font-size:14px;font-weight:600;margin:18px 0 8px;color:var(--muted)}
+.sub{color:var(--muted);font-size:13px;margin:0}
+.meta{color:var(--muted);font-size:12px;margin-top:10px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:20px 22px;margin:16px 0;break-inside:avoid}
+svg{width:100%;height:auto;display:block;margin:6px 0 4px}
+.note{background:var(--soft);border-left:3px solid var(--blue);border-radius:0 8px 8px 0;
+  padding:10px 14px;margin:12px 0;font-size:13px}
+.warn{background:#fff5f2;border-left:3px solid var(--red);border-radius:0 8px 8px 0;
+  padding:10px 14px;margin:12px 0;font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:12px;color:var(--muted);margin:10px 0 0}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:var(--soft);
+  padding:1px 5px;border-radius:4px}
+ul{margin:8px 0 0;padding-left:20px}
+li{margin:3px 0}
+.chk{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2px 18px}
+.chk li{padding:3px 0;font-size:13px}
+.chk input{margin-right:8px;vertical-align:-1px}
+.btn{font:inherit;font-size:13px;padding:7px 16px;border:1px solid var(--line);border-radius:8px;
+  background:var(--soft);color:var(--ink);cursor:pointer;margin-top:12px}
+.btn:hover{background:#e2e9f0}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:24px}
+@media print{
+  body{background:#fff;padding:0;font-size:12px}
+  header,section{border:1px solid #bbb;border-radius:0;box-shadow:none;margin:8px 0;padding:12px 14px}
+  .noprint{display:none}
+  h1{font-size:18px} h2{font-size:15px}
+  svg{max-height:230mm}
+  table{font-size:11px} th,td{padding:4px 6px}
+  .warn,.note{background:#fff}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>自动定容装置 · 组装与接线图</h1>
+  <p class="sub">STM32F103C8T6 + 亚博 K210 视觉板 + T8 丝杆滑台 + 步进蠕动泵 ｜ 教学级低成本版</p>
+  <div class="meta">对应 README §2.4–2.7 ｜ 示意图不按比例 ｜ 接线与插拔电机前务必断电 ｜ 2026-11-05</div>
+  <button class="btn noprint" onclick="window.print()">打印 / 存为 PDF</button>
+</header>
+
+<section>
+  <h2>图例</h2>
+  <div class="legend">
+    <span><i style="border-color:#c0392b"></i>12 V 电源正极</span>
+    <span><i style="border-color:#333"></i>GND 共地</span>
+    <span><i style="border-color:#1d6fb8"></i>STEP / DIR / EN 控制信号</span>
+    <span><i style="border-color:#178a58"></i>UART 串口</span>
+    <span><i style="border-color:#b5791a"></i>限位开关信号</span>
+    <span><i style="border-color:#178a58;border-top-width:6px"></i>液路硅胶管</span>
+    <span><i style="border-color:#6b4fa8;border-top-style:dashed"></i>光轴 / 辅助线</span>
+  </div>
+</section>
+
+<!-- ============ 图 1 整机装配 ============ -->
+<section>
+  <h2>图 1 · 整机装配（侧视示意）</h2>
+  <p class="sub">相机随滑块上下移动找刻线；瓶位固定；侧光或背光二选一；滴嘴贴瓶颈内壁。</p>
+
+  <svg viewBox="0 0 900 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="整机装配侧视图">
+    <title>整机装配侧视图</title>
+    <desc>左侧 T8 丝杆滑台带动 K210 摄像头上下移动，中央容量瓶置于 V 型定位块上，后方为黑白双面背景板与遮光罩，右侧为步进蠕动泵、储液瓶与滴嘴。</desc>
+    <defs>
+      <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/>
+      </marker>
+    </defs>
+    <style>
+      .lb{font:13px system-ui,"Microsoft YaHei",sans-serif;fill:#1b2026}
+      .sm{font:12px system-ui,"Microsoft YaHei",sans-serif;fill:#5c6874}
+      .bx{fill:#eef3f7;stroke:#8b98a5;stroke-width:1}
+      .dv{fill:#ffffff;stroke:#7d8b98;stroke-width:1.2}
+      .gl{fill:#eaf5f7;stroke:#4d8ba6;stroke-width:1.2}
+      .dash{fill:none;stroke:#6b4fa8;stroke-width:1.4;stroke-dasharray:6 4}
+      .fluid{fill:none;stroke:#178a58;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+      .zd{fill:none;stroke:#5c6874;stroke-width:1.6}
+    </style>
+
+    <!-- 机架底板 -->
+    <rect x="40" y="442" width="820" height="26" rx="3" fill="#dfe5eb" stroke="#8b98a5"/>
+    <text class="sm" x="50" y="459">底板 / 机架（亚克力或铝型材）</text>
+
+    <!-- 背景板（先画，再画瓶） -->
+    <rect x="418" y="104" width="230" height="336" fill="#f4f6f8" stroke="#b9c2cc"/>
+    <rect x="418" y="104" width="115" height="336" fill="#2b2f33"/>
+    <text class="sm" x="424" y="124" fill="#e8edf2">黑面</text>
+    <text class="sm" x="545" y="124">白面</text>
+    <text class="sm" x="424" y="424">黑白双面卡纸 · 翻面切换侧光 / 背光</text>
+
+    <!-- 遮光罩 -->
+    <rect x="296" y="86" width="386" height="360" rx="10" fill="none" stroke="#8b98a5" stroke-width="1.3" stroke-dasharray="7 5"/>
+    <text class="sm" x="304" y="102">遮光罩（纸盒自制，挡环境光）</text>
+
+    <!-- 容量瓶 -->
+    <rect x="506" y="142" width="52" height="8" rx="2" class="gl"/>
+    <rect x="510" y="150" width="44" height="90" class="gl"/>
+    <path d="M510 240 L510 250 C468 276 468 352 505 386 L559 386 C596 352 596 276 554 250 L554 240 Z" class="gl"/>
+    <line x1="506" y1="238" x2="558" y2="238" stroke="#c0392b" stroke-width="2.4"/>
+    <text class="sm" x="562" y="242" fill="#c0392b">刻线</text>
+    <path d="M512 262 Q532 274 552 262" fill="none" stroke="#1d6fb8" stroke-width="2"/>
+    <text class="sm" x="562" y="270" fill="#1d6fb8">弯月面</text>
+    <path d="M482 404 L532 386 L582 404 Z" fill="#dfe5eb" stroke="#8b98a5"/>
+    <text class="sm" x="490" y="420">V 型定位块</text>
+
+    <!-- LED 侧光 -->
+    <rect x="690" y="152" width="58" height="18" rx="3" fill="#f8e6ae" stroke="#b5791a"/>
+    <text class="sm" x="694" y="146">LED 掠射光</text>
+    <path class="zd" d="M688 166 L580 222" marker-end="url(#a1)"/>
+    <path class="zd" d="M688 174 L580 238" marker-end="url(#a1)"/>
+
+    <!-- Z 轴滑台 -->
+    <rect x="95" y="70" width="64" height="372" rx="4" fill="#e8edf2" stroke="#8b98a5"/>
+    <line x1="127" y1="86" x2="127" y2="424" stroke="#6b7785" stroke-width="2" stroke-dasharray="5 4"/>
+    <text class="sm" x="102" y="434">T8 丝杆 + 直线导轨</text>
+    <rect x="95" y="30" width="64" height="40" rx="4" class="dv"/>
+    <text class="sm" x="100" y="48">42 步进 #1</text>
+    <text class="sm" x="100" y="63">（Z 轴）</text>
+    <rect x="163" y="86" width="16" height="12" rx="2" fill="#f6d99a" stroke="#b5791a"/>
+    <text class="sm" x="184" y="96">上限位</text>
+    <rect x="163" y="404" width="16" height="12" rx="2" fill="#f6d99a" stroke="#b5791a"/>
+    <text class="sm" x="184" y="414">下限位 / 零位</text>
+    <path class="zd" d="M72 112 L72 396" marker-start="url(#a1)" marker-end="url(#a1)"/>
+    <text class="sm" x="46" y="260">Z ≥150 mm</text>
+
+    <!-- 滑块 + K210 -->
+    <rect x="84" y="212" width="88" height="48" rx="3" fill="#cfd8e2" stroke="#7d8b98"/>
+    <text class="sm" x="88" y="266">滑块</text>
+    <rect x="170" y="198" width="94" height="78" rx="4" fill="#dcebdc" stroke="#4a8a5a" stroke-width="1.3"/>
+    <text class="sm" x="176" y="216">K210 视觉板</text>
+    <text class="sm" x="176" y="232">固定在滑块</text>
+    <circle cx="278" cy="238" r="19" fill="#eef3f7" stroke="#4a5560" stroke-width="1.5"/>
+    <circle cx="278" cy="238" r="9" fill="#33404c"/>
+    <text class="sm" x="264" y="272">OV2640</text>
+
+    <!-- 光轴 -->
+    <line class="dash" x1="298" y1="238" x2="676" y2="238"/>
+    <text class="sm" x="600" y="232" fill="#6b4fa8">光轴水平 ≤2°，对线时与刻线重合</text>
+
+    <!-- 蠕动泵 + 储液瓶 + 滴嘴 -->
+    <rect x="736" y="252" width="88" height="60" rx="4" class="dv"/>
+    <text class="sm" x="742" y="274">42 步进 #2</text>
+    <text class="sm" x="742" y="290">（泵）</text>
+    <circle cx="780" cy="204" r="42" fill="#eef3f7" stroke="#7d8b98" stroke-width="1.3"/>
+    <circle cx="780" cy="204" r="10" fill="#cfd8e2" stroke="#7d8b98"/>
+    <circle cx="758" cy="188" r="8" fill="#b9c6d2" stroke="#7d8b98"/>
+    <circle cx="802" cy="188" r="8" fill="#b9c6d2" stroke="#7d8b98"/>
+    <circle cx="780" cy="226" r="8" fill="#b9c6d2" stroke="#7d8b98"/>
+    <text class="sm" x="742" y="160">3 滚轮泵头</text>
+    <rect x="744" y="356" width="72" height="80" rx="4" class="gl"/>
+    <line x1="746" y1="388" x2="814" y2="388" stroke="#4d8ba6" stroke-width="2"/>
+    <text class="sm" x="748" y="350">储液瓶</text>
+
+    <!-- 液管（简化，详见图 3） -->
+    <path class="fluid" d="M780 356 L780 246"/>
+    <path class="fluid" d="M780 162 L780 118 L534 118 L534 140"/>
+    <rect x="530" y="136" width="9" height="24" rx="2" fill="#9aa7b3" stroke="#5c6874"/>
+    <text class="sm" x="600" y="112" fill="#178a58">硅胶管 → 滴嘴贴瓶颈内壁（详见图 3）</text>
+
+    <!-- 编号 -->
+    <circle cx="212" cy="182" r="11" fill="#1d6fb8"/>
+    <text x="212" y="186" text-anchor="middle" font-size="12" fill="#fff">1</text>
+    <circle cx="474" cy="410" r="11" fill="#1d6fb8"/>
+    <text x="474" y="414" text-anchor="middle" font-size="12" fill="#fff">2</text>
+    <circle cx="536" cy="132" r="11" fill="#178a58"/>
+    <text x="536" y="136" text-anchor="middle" font-size="12" fill="#fff">3</text>
+    <circle cx="664" cy="188" r="11" fill="#b5791a"/>
+    <text x="664" y="192" text-anchor="middle" font-size="12" fill="#fff">4</text>
+  </svg>
+
+  <ul>
+    <li><b>1</b> 相机随滑块上下移动，把刻线送到画面中心参考线；对线后锁定 Z 轴不动。</li>
+    <li><b>2</b> 容量瓶用 V 型定位块保证每次放瓶位置一致；光源与遮光罩固定后不要动。</li>
+    <li><b>3</b> 滴嘴贴瓶颈内壁，让液体沿壁流下，避免冲击起波纹、挂壁和气泡。</li>
+    <li><b>4</b> 侧光（黑底 + 低角度掠射）与背光（白底透射）都试，选屏幕上 <code>S</code> 值最大的那套。</li>
+  </ul>
+</section>
+
+<!-- ============ 图 2a 功率树 ============ -->
+<section>
+  <h2>图 2 · 电气接线（a）功率树</h2>
+  <p class="sub">12 V 与 5 V 分开走线，所有 GND 在电源负端单点共地。</p>
+
+  <svg viewBox="0 0 900 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="功率树接线图">
+    <title>功率树接线图</title>
+    <desc>12V 5A 电源经 12V 正极汇流条给两块 A4988 和降压模块供电，急停按钮串在泵的 12V 回路，K210 由独立 5V 适配器供电，所有模块底部回到公共地汇流条。</desc>
+    <style>
+      .lb{font:13px system-ui,"Microsoft YaHei",sans-serif;fill:#1b2026}
+      .sm{font:12px system-ui,"Microsoft YaHei",sans-serif;fill:#5c6874}
+      .bx{fill:#eef3f7;stroke:#7d8b98;stroke-width:1.2}
+      .pwr{fill:none;stroke:#c0392b;stroke-width:2.4}
+      .gnd{fill:none;stroke:#333;stroke-width:1.8}
+      .five{fill:none;stroke:#178a58;stroke-width:2.2}
+      .cap{fill:none;stroke:#1d6fb8;stroke-width:1.6}
+    </style>
+
+    <rect x="36" y="24" width="164" height="54" rx="8" class="bx"/>
+    <text class="lb" x="48" y="46">220 V AC</text>
+    <text class="lb" x="48" y="66">12 V / 5 A 开关电源</text>
+
+    <rect x="690" y="24" width="176" height="54" rx="8" class="bx"/>
+    <text class="lb" x="702" y="46">独立 5 V / 2 A 适配器</text>
+    <text class="sm" x="702" y="66">Type-C → K210（勿与电机共电源）</text>
+
+    <line class="pwr" x1="118" y1="78" x2="118" y2="108"/>
+    <line class="pwr" x1="118" y1="108" x2="620" y2="108"/>
+    <text class="sm" x="126" y="102" fill="#c0392b">12 V + 汇流条（红）</text>
+
+    <!-- 模块 -->
+    <rect x="36" y="150" width="164" height="76" rx="8" class="bx"/>
+    <text class="lb" x="48" y="174">A4988 #1 · Z 轴</text>
+    <text class="sm" x="48" y="194">VMOT ← 12 V</text>
+    <text class="sm" x="48" y="212">并 100 µF 电解电容</text>
+
+    <rect x="256" y="118" width="130" height="32" rx="6" fill="#f8d7d2" stroke="#c0392b"/>
+    <text class="lb" x="266" y="139">急停（常闭自锁）</text>
+
+    <rect x="256" y="170" width="164" height="76" rx="8" class="bx"/>
+    <text class="lb" x="268" y="194">A4988 #2 · 泵</text>
+    <text class="sm" x="268" y="214">VMOT ← 12 V</text>
+    <text class="sm" x="268" y="232">并 100 µF 电解电容</text>
+
+    <rect x="470" y="150" width="164" height="76" rx="8" class="bx"/>
+    <text class="lb" x="482" y="174">Buck 12→5 V（可选）</text>
+    <text class="sm" x="482" y="194">或改用板载 Type-C 供电</text>
+    <text class="sm" x="482" y="212">3.3 V 排针仍供 A4988 VDD</text>
+
+    <rect x="690" y="150" width="176" height="76" rx="8" class="bx"/>
+    <text class="lb" x="702" y="174">亚博 K210 板</text>
+    <text class="sm" x="702" y="194">独立 5 V 供电</text>
+    <text class="sm" x="702" y="212">UART1 与 STM32 共地</text>
+
+    <!-- 12V 分支 -->
+    <line class="pwr" x1="118" y1="108" x2="118" y2="150"/>
+    <line class="pwr" x1="321" y1="108" x2="321" y2="118"/>
+    <line class="pwr" x1="321" y1="150" x2="321" y2="170"/>
+    <line class="pwr" x1="552" y1="108" x2="552" y2="150"/>
+    <line class="five" x1="778" y1="78" x2="778" y2="150"/>
+
+    <!-- 100uF 电容符号 -->
+    <line class="cap" x1="212" y1="176" x2="212" y2="196"/>
+    <line class="cap" x1="206" y1="180" x2="218" y2="180"/>
+    <line class="cap" x1="206" y1="192" x2="218" y2="192"/>
+    <line class="cap" x1="432" y1="196" x2="432" y2="216"/>
+    <line class="cap" x1="426" y1="200" x2="438" y2="200"/>
+    <line class="cap" x1="426" y1="212" x2="438" y2="212"/>
+
+    <!-- GND 汇流条 -->
+    <line class="gnd" x1="40" y1="282" x2="860" y2="282"/>
+    <text class="sm" x="44" y="276">GND 单点共地汇流条（黑）· 接在电源负端</text>
+    <line class="gnd" x1="118" y1="226" x2="118" y2="282"/>
+    <line class="gnd" x1="338" y1="246" x2="338" y2="282"/>
+    <line class="gnd" x1="552" y1="226" x2="552" y2="282"/>
+    <line class="gnd" x1="778" y1="226" x2="778" y2="282"/>
+    <path class="gnd" d="M450 288 L450 296 M442 292 L458 292 M446 296 L454 296"/>
+
+    <text class="sm" x="40" y="312">电机相线用 4 芯较粗线（可用网线段）；电源正负极先接汇流条再分支，不要从模块上逐个串接。</text>
+  </svg>
+
+  <div class="note"><b>STM32 自带 USB 口（Type-C / Micro-USB）可以直接供电</b>，此时 12→5 V Buck 可整块省掉：12 V/5 A 只给两块 A4988，一个双口 5 V 充电器分别接 K210 与 STM32 的 USB 口，三个电源正极独立、GND 全部汇到星型共地点。⚠️ 但<b>板载 USB 的 5 V 与 5 V 排针在 PCB 上直连、无防倒灌</b>，两种供电方式<b>绝不能同时用</b>；<code>3.3 V</code> 排针也绝不能加 5 V。详见 <code>wiring.html</code>「供电方案二选一」。<br>另：<b>原理图已确认该 Type-C 的 D+/D− 直连 PA12/PA11（原生 USB），板上无 CH340</b>，按 AN2606 的 F103 ROM bootloader 只有 USART1、没有 USB DFU，<b>不能直接烧录</b>。板上明确有 <code>SWD 下载接口 H1</code>，故下载统一走 ST-Link；PA9/PA10 是干净排针，v2 把它们空出作 printf 调试与备用串口下载。详见 <code>wiring.html</code>「原理图确认」。</div>
+  <div class="warn"><b>最容易烧板的两处</b>：每个 A4988 的 <code>VMOT–GND</code> 必须紧靠模块并 100 µF 电解电容；通电状态下<b>绝不插拔电机线</b>。</div>
+</section>
+
+<!-- ============ 图 2b 信号线 ============ -->
+<section>
+  <h2>图 2 · 电气接线（b）信号线</h2>
+  <p class="sub">STM32 为中心；引脚可按 CubeMX 调整，但避开 BOOT0 与 JTAG 占用脚。</p>
+
+  <svg viewBox="0 0 900 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="信号线接线图">
+    <title>信号线接线图</title>
+    <desc>STM32 通过蓝色 STEP/DIR/EN 线控制两块 A4988，通过绿色 USART2（PA2/PA3）与 K210 交叉相连，两个限位开关经黄色外部中断线接入，A4988 输出两相四线到步进电机；PA9/PA10 空出给板载 Type-C。</desc>
+    <defs>
+      <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/>
+      </marker>
+    </defs>
+    <style>
+      .lb{font:13px system-ui,"Microsoft YaHei",sans-serif;fill:#1b2026}
+      .sm{font:12px system-ui,"Microsoft YaHei",sans-serif;fill:#5c6874}
+      .bx{fill:#eef3f7;stroke:#7d8b98;stroke-width:1.2}
+      .sig{fill:none;stroke:#1d6fb8;stroke-width:2}
+      .uart{fill:none;stroke:#178a58;stroke-width:2.2}
+      .lim{fill:none;stroke:#b5791a;stroke-width:1.8}
+      .mot{fill:none;stroke:#8b98a5;stroke-width:1.6;stroke-dasharray:5 4}
+    </style>
+
+    <!-- 左：A4988 -->
+    <rect x="30" y="40" width="180" height="76" rx="8" class="bx"/>
+    <text class="lb" x="42" y="64">A4988 #1 · Z 轴</text>
+    <text class="sm" x="42" y="84">STEP / DIR / EN</text>
+    <text class="sm" x="42" y="102">MS1-3 全高 = 1/16</text>
+
+    <rect x="30" y="150" width="180" height="76" rx="8" class="bx"/>
+    <text class="lb" x="42" y="174">A4988 #2 · 泵</text>
+    <text class="sm" x="42" y="194">STEP / DIR / EN</text>
+    <text class="sm" x="42" y="212">RST 与 SLP 短接</text>
+
+    <rect x="30" y="262" width="180" height="66" rx="8" fill="#fdf3dd" stroke="#b5791a"/>
+    <text class="lb" x="42" y="286">限位开关 ×2</text>
+    <text class="sm" x="42" y="306">上 / 下限位 + 零位</text>
+
+    <!-- 中：STM32 -->
+    <rect x="330" y="70" width="240" height="216" rx="10" fill="#e7eef6" stroke="#1d6fb8" stroke-width="1.5"/>
+    <text class="lb" x="450" y="96" text-anchor="middle" font-size="15">STM32F103C8T6</text>
+    <text class="sm" x="348" y="122">PA0 / PA6　TIM2 / TIM3 → STEP ×2</text>
+    <text class="sm" x="348" y="144">PA1 / PA7　DIR ×2</text>
+    <text class="sm" x="348" y="166">PB12 / PB13　EN ×2（低有效）</text>
+    <text class="sm" x="348" y="188">PA4 / PA5　EXTI 限位</text>
+    <text class="sm" x="348" y="210">PA2 / PA3　USART2 TX / RX</text>
+    <text class="sm" x="348" y="232">3.3 V → 两块 A4988 的 VDD</text>
+    <text class="sm" x="348" y="254">GND → 共地汇流条</text>
+    <text class="sm" x="348" y="276" fill="#c0392b">上电默认 EN 拉高禁用驱动</text>
+
+    <!-- 右：K210 与电机示意 -->
+    <rect x="660" y="60" width="210" height="86" rx="8" class="bx"/>
+    <text class="lb" x="672" y="84">亚博 K210 视觉板</text>
+    <text class="sm" x="672" y="104">UART1 TX / RX（与 WiFi 跳线复用，</text>
+    <text class="sm" x="672" y="122">选独立引出的一路）</text>
+
+    <rect x="660" y="196" width="210" height="70" rx="8" class="bx"/>
+    <text class="lb" x="672" y="220">42 步进 #1 → T8 丝杆</text>
+    <text class="sm" x="672" y="240">42 步进 #2 → 蠕动泵头</text>
+    <text class="sm" x="672" y="258">两相四线，万用表蜂鸣档找同相</text>
+
+    <!-- 信号连线 -->
+    <path class="sig" d="M330 118 L250 118 L210 78" marker-end="url(#a2)"/>
+    <path class="sig" d="M330 178 L260 178 L210 188" marker-end="url(#a2)"/>
+    <text class="sm" x="228" y="112" fill="#1d6fb8">STEP/DIR/EN ×2（蓝，6 根）</text>
+
+    <path class="lim" d="M210 292 L300 292 L330 214" marker-end="url(#a2)"/>
+    <text class="sm" x="216" y="286" fill="#b5791a">EXTI ×2（黄，内部上拉 + 100 nF）</text>
+
+    <path class="uart" d="M570 132 L620 132 L620 104 L660 104" marker-end="url(#a2)"/>
+    <text class="sm" x="576" y="126" fill="#178a58">USART2 ↔ UART1 交叉 + 串 100~220 Ω（绿）</text>
+
+    <path class="mot" d="M120 116 L120 300 L660 220" marker-end="url(#a2)"/>
+    <text class="sm" x="392" y="318">灰虚线：A4988 的 1A/1B、2A/2B → 电机两相绕组</text>
+
+    <text class="sm" x="30" y="348">EN 低有效：软件自检通过前一律保持高电平，避免上电误动作。</text>
+  </svg>
+
+  <h3>引脚对照表</h3>
+  <table>
+    <tr><th>STM32</th><th>去向</th><th>线色建议</th><th>说明</th></tr>
+    <tr><td><code>PA2</code> USART2_TX</td><td>K210 UART1_RX</td><td>绿</td><td rowspan="2">交叉相连，各串 100~220 Ω，必须共地；115200 8N1</td></tr>
+    <tr><td><code>PA3</code> USART2_RX</td><td>K210 UART1_TX</td><td>绿</td></tr>
+    <tr><td><code>PA0</code> TIM2_CH1</td><td>A4988 #1 STEP</td><td>蓝</td><td rowspan="2">Z 轴；硬件定时器出脉冲，不占 CPU</td></tr>
+    <tr><td><code>PA1</code></td><td>A4988 #1 DIR</td><td>蓝</td></tr>
+    <tr><td><code>PB12</code></td><td>A4988 #1 EN</td><td>蓝</td><td>低有效，上电默认高</td></tr>
+    <tr><td><code>PA6</code> TIM3_CH1</td><td>A4988 #2 STEP</td><td>蓝</td><td rowspan="2">泵；脉冲数直接换算体积</td></tr>
+    <tr><td><code>PA7</code></td><td>A4988 #2 DIR</td><td>蓝</td></tr>
+    <tr><td><code>PB13</code></td><td>A4988 #2 EN</td><td>蓝</td><td>低有效；急停按钮串在 12 V 回路做硬件兜底</td></tr>
+    <tr><td><code>PA4 / PA5</code></td><td>限位开关 ×2 → GND</td><td>黄</td><td>外部中断，启用内部上拉，并 100 nF 到地防抖</td></tr>
+    <tr><td><code>3.3 V / GND</code></td><td>两块 A4988 的 VDD / GND</td><td>红 / 黑</td><td>VDD 取 3.3 V，逻辑电平与 STM32 一致</td></tr>
+    <tr><td><code>1A/1B, 2A/2B</code></td><td>电机两相绕组</td><td>4 芯粗线</td><td>接反只会反转，调 DIR 即可</td></tr>
+  </table>
+  <div class="note">按本方案 <b>不需要三极管 / MOS 管 / L298N / ULN2003</b>：A4988 内部已含 MOSFET H 桥与恒流斩波。只有改用 12 V 直流有刷泵时才需要 N-MOS + 续流二极管，但那种泵流量漂移、关断残滴，慢滴不准，不推荐。</div>
+</section>
+
+<!-- ============ 图 3 液路 ============ -->
+<section>
+  <h2>图 3 · 液路连接</h2>
+  <p class="sub">储液瓶 → 蠕动泵 → 细针滴嘴 → 容量瓶；液体只接触硅胶管，不接触泵体。</p>
+
+  <svg viewBox="0 0 900 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="液路连接图">
+    <title>液路连接图</title>
+    <desc>液体从储液瓶经吸入管进入三滚轮蠕动泵，再由输出管经细针滴嘴沿容量瓶颈内壁流入瓶内，标注灌泵排气、停泵回吸与管路维护要点。</desc>
+    <defs>
+      <marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/>
+      </marker>
+    </defs>
+    <style>
+      .lb{font:13px system-ui,"Microsoft YaHei",sans-serif;fill:#1b2026}
+      .sm{font:12px system-ui,"Microsoft YaHei",sans-serif;fill:#5c6874}
+      .bx{fill:#eef3f7;stroke:#7d8b98;stroke-width:1.2}
+      .fluid{fill:none;stroke:#178a58;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+      .fl{fill:#eaf5f7;stroke:#4d8ba6;stroke-width:1.2}
+      .ar{fill:none;stroke:#178a58;stroke-width:1.8}
+    </style>
+
+    <!-- 储液瓶 -->
+    <rect x="44" y="82" width="120" height="140" rx="6" class="fl"/>
+    <rect x="90" y="72" width="28" height="12" rx="2" class="fl"/>
+    <line x1="48" y1="128" x2="160" y2="128" stroke="#4d8ba6" stroke-width="2"/>
+    <text class="lb" x="52" y="106">储液瓶</text>
+    <text class="sm" x="52" y="206">入口管插到液面下</text>
+
+    <!-- 泵 -->
+    <rect x="248" y="188" width="86" height="48" rx="5" class="bx"/>
+    <text class="sm" x="256" y="208">42 步进 #2</text>
+    <text class="sm" x="256" y="226">（泵电机）</text>
+    <circle cx="330" cy="126" r="52" fill="#eef3f7" stroke="#7d8b98" stroke-width="1.4"/>
+    <circle cx="330" cy="126" r="12" fill="#cfd8e2" stroke="#7d8b98"/>
+    <circle cx="304" cy="106" r="9" fill="#b9c6d2" stroke="#7d8b98"/>
+    <circle cx="356" cy="106" r="9" fill="#b9c6d2" stroke="#7d8b98"/>
+    <circle cx="330" cy="152" r="9" fill="#b9c6d2" stroke="#7d8b98"/>
+    <path class="ar" d="M362 88 A44 44 0 0 1 370 140" marker-end="url(#a3)"/>
+    <text class="lb" x="266" y="60">3 滚轮泵头</text>
+    <text class="sm" x="266" y="78">典型 1.5 mL / 转</text>
+
+    <!-- 容量瓶 -->
+    <rect x="722" y="76" width="52" height="8" rx="2" class="fl"/>
+    <rect x="726" y="84" width="44" height="76" class="fl"/>
+    <path d="M726 160 L726 168 C688 190 688 236 720 250 L776 250 C808 236 808 190 770 168 L770 160 Z" class="fl"/>
+    <line x1="722" y1="112" x2="774" y2="112" stroke="#c0392b" stroke-width="2.4"/>
+    <text class="sm" x="780" y="116" fill="#c0392b">刻线</text>
+    <path d="M728 132 Q748 144 768 132" fill="none" stroke="#1d6fb8" stroke-width="2"/>
+    <text class="sm" x="780" y="140" fill="#1d6fb8">弯月面</text>
+    <text class="lb" x="690" y="266">容量瓶</text>
+
+    <!-- 管路 -->
+    <path class="fluid" d="M104 72 L104 40 L278 40 L278 126"/>
+    <path class="fluid" d="M382 126 L382 40 L746 40 L746 72"/>
+    <rect x="742" y="68" width="9" height="22" rx="2" fill="#9aa7b3" stroke="#5c6874"/>
+    <text class="sm" x="140" y="34" fill="#178a58">吸入管（硅胶管，按泵头规格）</text>
+    <text class="sm" x="500" y="34" fill="#178a58">输出管 → 21G 细针滴嘴</text>
+    <path class="ar" d="M200 40 L236 40" marker-end="url(#a3)"/>
+    <path class="ar" d="M520 40 L556 40" marker-end="url(#a3)"/>
+
+    <text class="sm" x="600" y="180">滴嘴贴瓶颈内壁</text>
+    <path class="ar" d="M742 96 L742 126" marker-end="url(#a3)"/>
+  </svg>
+
+  <ul>
+    <li><b>管径按泵头买</b>：一体泵常见 6.4×9.6 mm；想让单滴更小就选 1.6 / 2.4 mm 细管泵头。管子是耗材，多买 2~3 m 备用。</li>
+    <li><b>首次使用先灌泵排气（prime）</b>：让整段管充满液体、无气泡，否则前几毫升都是空气，体积统计全错。</li>
+    <li><b>停泵反转 2~5 微步回吸</b>：防止管口挂滴、悬滴掉进瓶里造成超调。</li>
+    <li><b>管路尽量短、避免死弯</b>；滴口高度与瓶位固定后不要变，否则背压变化会让流量漂移。</li>
+    <li><b>用电子秤标定</b>：送 10.00 mL 实测，得到 <code>k_pump</code>（mL/微步）回填 <code>config.py</code>；换管、换液体、改管长都要复标。</li>
+  </ul>
+</section>
+
+<!-- ============ 上电检查 ============ -->
+<section>
+  <h2>上电前检查清单</h2>
+  <ul class="chk">
+    <li><input type="checkbox"> 两个 A4988 的 VMOT–GND 各并 100 µF 电解电容</li>
+    <li><input type="checkbox"> 万用表测 Vref，调到 0.8~0.96 V（Rsense = R100，限流约 1.0~1.2 A）</li>
+    <li><input type="checkbox"> RST 与 SLP 已短接或拉高</li>
+    <li><input type="checkbox"> MS1 / MS2 / MS3 全部接高 = 1/16 细分</li>
+    <li><input type="checkbox"> EN 由 STM32 控制，上电默认高电平（禁用）</li>
+    <li><input type="checkbox"> 12 V 电源为 5 A / 60 W，非 2~3 A</li>
+    <li><input type="checkbox"> K210 用独立 5 V 适配器，不与电机共开关电源</li>
+    <li><input type="checkbox"> 急停按钮串在泵驱动的 12 V 回路，按下确实断电</li>
+    <li><input type="checkbox"> 所有 GND 在电源负端单点共地</li>
+    <li><input type="checkbox"> 两个限位开关手动触发，STM32 能读到并停机</li>
+    <li><input type="checkbox"> 液路已灌泵排气，管口无气泡</li>
+    <li><input type="checkbox"> 通电状态不插拔电机线</li>
+    <li><input type="checkbox"> STM32 中落实「500 ms 收不到 K210 心跳就无条件停泵」</li>
+    <li><input type="checkbox"> 先空载跑 Z 轴全程，确认不撞限位、相机不掉</li>
+  </ul>
+  <div class="warn"><b>安全边界</b>：K210 只输出测量值与建议模式，<b>最终裁决与停泵保护必须在 STM32</b>；急停是硬件级断路，不依赖任何软件状态。</div>
+</section>
+
+<footer>自动定容装置 · 组装与接线图 ｜ 与 README.md §2.4–2.7 配套使用 ｜ 示意图不按比例</footer>
+
+</div>
+</body>
+</html>

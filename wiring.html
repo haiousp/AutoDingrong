@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自动定容装置 · 引脚级电路接线图</title>
+<style>
+:root{
+  --bg:#f5f7f9; --card:#fff; --ink:#1b2026; --muted:#5c6874; --line:#cbd4dd;
+  --red:#c0392b; --blue:#1d6fb8; --green:#178a58; --amber:#a86a12; --soft:#eef3f7;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 18px 60px;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:14px;line-height:1.65}
+.wrap{max-width:1120px;margin:0 auto}
+header{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:16px}
+h1{font-size:21px;font-weight:600;margin:0 0 6px}
+h2{font-size:16px;font-weight:600;margin:0 0 4px}
+h3{font-size:14px;font-weight:600;margin:18px 0 8px;color:var(--muted);border-left:3px solid var(--blue);padding-left:9px}
+.sub{color:var(--muted);font-size:13px;margin:0}
+.meta{color:var(--muted);font-size:12px;margin-top:10px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:16px 0;break-inside:avoid}
+svg{width:100%;height:auto;display:block;margin:8px 0}
+.note{background:var(--soft);border-left:3px solid var(--blue);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:13px}
+.warn{background:#fff5f2;border-left:3px solid var(--red);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:13px}
+.ok{background:#f0f9f4;border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:var(--soft);padding:1px 5px;border-radius:4px}
+.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;margin-right:5px;white-space:nowrap}
+.b-ok{background:#e3f4ea;color:#136c46;border:1px solid #9dd4b6}
+.b-todo{background:#fdf0d8;color:#8a5a08;border:1px solid #e6c279}
+.b-no{background:#fbe4e0;color:#a32d2d;border:1px solid #e6a9a1}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+ul{margin:8px 0 0;padding-left:20px}li{margin:3px 0}
+.btn{font:inherit;font-size:13px;padding:7px 16px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);cursor:pointer;margin-top:12px}
+.btn:hover{background:#e2e9f0}
+.chk{list-style:none;padding:0}.chk li{font-size:13px;padding:2px 0}.chk input{margin-right:8px}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:24px}
+@media print{
+  body{background:#fff;padding:0;font-size:11px}
+  header,section{border:1px solid #bbb;border-radius:0;margin:6px 0;padding:10px 12px}
+  .noprint{display:none}h1{font-size:17px}h2{font-size:14px}
+  table{font-size:10px}th,td{padding:3px 5px}
+  svg{max-height:180mm}.warn,.note,.ok{background:#fff}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>自动定容装置 · 引脚级电路接线图（含数据线）</h1>
+  <p class="sub">STM32F103C8T6 + 亚博 K210 + 两块 A4988 + 两台 42 步进 ｜ 网络标号 Netlist 版，可逐线核对</p>
+  <div class="meta">配套文件：assembly.html（装配示意）｜ README §2.4–2.7（BOM 与参数）｜ 接线前断电，通电不插拔电机</div>
+  <button class="btn noprint" onclick="window.print()">打印 / 存为 PDF</button>
+</header>
+
+<section>
+  <h2>原理图确认（最高优先级依据）</h2>
+  <p class="sub">立创·地阔星 STM32F103C8T6 开发板原理图，嘉立创 EDA，2024-06-13。本节结论优先于后面所有基于照片或商品页的推断。</p>
+  <table>
+    <tr><th>原理图区块</th><th>读到的内容</th><th>结论</th></tr>
+    <tr><td><b>Type-C 供电/下载</b></td><td>D+ / D− 网络标号 → <code>PA12 (USB_DP)</code> / <code>PA11 (USB_DM)</code>；1.5K 上拉到 3V3；CC1 / CC2 下拉；VBUS → +5 V</td><td><b>原生 USB，不是 CH340</b>。只能供电 + USB Device；按 AN2606 的 F103 无 ROM USB DFU，<b>不能直接烧录</b></td></tr>
+    <tr><td><b>全图器件</b></td><td>只有 LDO（5 V→3.3 V）、LED ×2、复位按键、BOOT 拨码、STM32F103C8T6、8 MHz 与 32.768 kHz 晶振、两组 20 pin 排针</td><td><b>没有 CH340 / CH340C / CP2102 或任何 USB-TTL 芯片</b>；PA9 / PA10 是干净排针</td></tr>
+    <tr><td><b>SWD 下载接口 H1</b></td><td>4 针：<code>3V3 / PA13-SWDIO / PA14-SWCLK / GND</code>，配 100 nF 去耦</td><td>ST-Link 直连；<b>四针无 NRST</b>，需要 Connect under reset 时从排针 <code>NRST</code> 引 N47</td></tr>
+    <tr><td><b>BOOT 模式选择</b></td><td>BOOT0 / BOOT1 各经 10K 与 2 脚拨码可切 3V3 / GND</td><td>串口下载可用（BOOT0=1、BOOT1=0、复位，<b>8E1</b>），但须<b>外接 USB-TTL</b> 到 <code>A09/A10</code></td></tr>
+    <tr><td><b>拓展排针 H2 / H5</b></td><td>PA0~PA7、PA9/PA10（USART1）、PA11/PA12（USB）、PB12/PB13、+5 V、3V3、GND、NRST、VBAT 等引出</td><td>定稿 v2 所需引脚（A00/A01/A02/A03/A04/A05/A06/A07/B12/B13）全部具备</td></tr>
+  </table>
+  <div class="warn"><b>与上一轮口头信息不一致</b>：此前说「板载 Type-C 用的是 CH340」，原理图显示并非如此。那个 CH340 应是 <b>K210 亚博板</b> 的板载 CH340（COM9），只服务 K210；这块 STM32 板插电脑<b>不会新增 COM 口</b>。<b>以原理图为准。</b></div>
+  <div class="ok"><b>对方案的影响：采购清单与 v2 引脚分配都不变</b>。ST-Link 仍必买（原理图 H1 是唯一能在线调试的主下载通道；串口下载可省钱替代，见「烧录方式」）；Buck 不买；三极管 / MOS 不买；外接 USB-TTL 从「不买」调整为「<b>可选、非必需</b>」（5~8 元，用于 printf 调试或串口下载，不影响总价）。PA9/PA10 无芯片占用，v2 把它们空出正好留作调试口。</div>
+</section>
+
+<section>
+  <h2>K210 侧 PC 图传（默认零接线）</h2>
+  <p class="sub">新增功能：把摄像头画面同步到电脑窗口并在线调参（README §0.18）。<b>默认直接复用板载 Type-C（CH340），不用买模块、不用接任何线</b>；板子端用 <code>UART.repl_uart()</code> 取 REPL 所用的串口对象，无需猜物理 IO 号。</p>
+  <table>
+    <tr><th>模式</th><th>接线</th><th>代价 / 用途</th></tr>
+    <tr><td><b>onboard（默认）</b></td><td><span class="badge b-ok">无</span> 现有 Type-C 数据线</td><td><b>窗口自带串口输出面板，已接管 IDE 终端</b>：只需开这一个程序（Windows 串口独占）；脚本存成 <code>main.py</code> 自启，停脚本按板子 RST。默认 <code>460800 8N1</code></td></tr>
+    <tr><td>uart1（可选）</td><td>外接 USB-TTL：TX→<code>PIN_RX</code>、RX→<code>PIN_TX</code>、GND 共地，3.3 V TTL，<b>5 V 不接</b></td><td>IDE 终端与窗口可同时用；需 5~8 元模块 + <code>07_uart_check.py</code> 确认 IO 号（01Studio 常用 IO7/IO6，野火 IO1/IO0，亚博板待实测）</td></tr>
+  </table>
+  <div class="note"><code>STREAM_PORT = "onboard"</code> 是 06 的默认值。板载模式下 REPL 与脚本共用串口，若 PC 参数回写被 REPL 抢掉，再切到 <code>"uart1"</code>。STM32 侧「printf 调试 / 串口下载」用的 USB-TTL 与 uart1 图传模块<b>可以复用同一个，但不能同时接两处</b>。</div>
+  <div class="ok"><b>本图 47 个线号（N01–N52）不受影响</b>：图传是 K210 ↔ PC 之间的通道（默认走板载 Type-C，不新增导线），不占用 STM32 的 USART2 / SWD / STEP / 限位任何引脚，v2 引脚分配与 486.5 元总价均不变。</div>
+</section>
+
+<section>
+  <h2>烧录方式：USB 到底能不能用</h2>
+  <p class="sub">要分三层回答。「这块板的 Type-C 能不能直烧」答案是不能；但「用 USB 烧录」在另外三种含义下都成立，别混为一谈。</p>
+  <table>
+    <tr><th>路径</th><th>PC 端</th><th>板端接口</th><th>实际协议</th><th>空白片能否用</th><th>本项目</th></tr>
+    <tr><td><b>① Type-C 直连</b></td><td>USB</td><td>Type-C → PA11 / PA12</td><td>USB DFU</td><td><span class="badge b-no">不能</span> AN2606 Table 3：F10xxx 低/中/高密度 ROM bootloader <b>只有 USART1</b>，无 DFU；空白片插电脑不会枚举成 DFU 设备。只有 F105 / F107 互联型才带 DFU</td><td>不采用</td></tr>
+    <tr><td><b>② ST-Link V2</b></td><td><b>USB</b></td><td>SWD 接口 H1：3V3 / SWDIO / SWCLK / GND</td><td>SWD</td><td><span class="badge b-ok">能</span></td><td><b>主通道，必买</b>。PC 端同样是插 USB，只是中间多一个 8~15 元的调试器</td></tr>
+    <tr><td><b>③ 外接 USB-TTL（CH340）</b></td><td><b>USB</b></td><td>A09 / A10（USART1）+ BOOT0=1</td><td>UART bootloader，8E1</td><td><span class="badge b-ok">能</span></td><td>备用；<b>可省掉 ST-Link</b>，但每次下载要拨 BOOT0 + 复位，且没有在线调试</td></tr>
+    <tr><td><b>④ 先烧 USB bootloader</b></td><td>USB</td><td>Type-C</td><td>DFU / HID</td><td><span class="badge b-no">第一次不能</span> 把 Maple / STM32duino / HID bootloader 写进 Flash 仍需 ② 或 ③ —— 先有鸡还是先有蛋</td><td><b>开发期不采用，定型 / 交付期可选</b>：占 Flash、要改程序起始地址与 VTOR、失去在线调试；但能换来「以后一根 Type-C 线」，详见下节</td></tr>
+  </table>
+  <div class="note"><b>厂商文档的旁证</b>：立创·地阔星 F103C8T6 官方入门手册的「3. 串口烧录程序」章节，明确要求 <b>另购 USB 转 TTL 模块</b>、装 CH340 驱动、BOOT0 跳线接 1 / BOOT1 接 0、按复位，再用 STM32CubeProgrammer 选 UART 下载。也就是说厂商自己给的就是路径 ③，而不是 Type-C 直烧。<b>网上「立创开发板用 Type-C 一键 USB 烧录」的教程是 F407 / F411 等 ROM 带 USB DFU 的型号，不是这块 F103，别照抄。</b></div>
+  <div class="ok"><b>「不能直烧」不等于 PA11 / PA12 没用</b>：那只是出厂 ROM bootloader 不含 USB 协议。用户程序完全可以把原生 USB 配成 CDC 虚拟串口 / 自定义设备，用于运行时通信；本项目开发期暂不用（PA9 / PA10 已空出来做 printf 调试，STM32 与 K210 走 USART2），但定型后可把它做成「一根线」的固件升级口，见下节。</div>
+  <div class="warn"><b>ST-Link V2 本身就是一个 USB 设备</b>。所以「用 USB 烧」和「用 Type-C 直烧」是两件事：前者走 SWD、需要买调试器；后者在<b>空白片</b>上不成立，但烧入 USB bootloader 后就成立（见下节）。另外，K210 亚博板的板载 CH340（COM9）只服务 K210，<b>不能拿来烧 STM32</b>。</div>
+</section>
+
+<section>
+  <h2>「通信与供电」承诺了什么：三块板对照 + 30 秒实测</h2>
+  <p class="sub">商品页那句标注没写错，但「运行时通信」和「给空白片烧录」是两个不同时刻的能力。这也正是「51 板都能 USB 烧录」的差别所在。</p>
+  <table>
+    <tr><th>板子</th><th>USB 座后面接了什么</th><th>谁负责枚举</th><th>插电脑出现</th><th>一根线能烧吗</th></tr>
+    <tr><td>常见 51 / STC 开发板</td><td><b>多一颗 CH340 / CP2102</b>，把 USB 转成 TTL 串口接到 P3.0 / P3.1</td><td>CH340 硬件芯片，空白片也工作</td><td><code>USB-SERIAL CH340 (COMx)</code></td><td><span class="badge b-ok">能</span> 芯片 ROM 自带串口 ISP + 冷启动</td></tr>
+    <tr><td>亚博 K210 板</td><td>板载 CH340</td><td>CH340 硬件芯片</td><td><code>USB-SERIAL CH340 (COM9)</code></td><td><span class="badge b-ok">能</span> CanMV / REPL</td></tr>
+    <tr><td><b>这块 STM32 板</b></td><td><b>D+/D− 直连 PA12 / PA11，没有转换芯片</b></td><td>只能由<b>用户程序</b>初始化 USB 外设；出厂 ROM bootloader 不带 USB 协议栈</td><td><b>空白片：无新增设备</b></td><td><span class="badge b-no">空白片不能</span></td></tr>
+  </table>
+  <div class="note"><b>「通信」是真的，只是发生在程序跑起来之后</b>：你的固件把 PA11 / PA12 配成 USB CDC / HID，插上电脑就会枚举成设备，可以传数据、打日志、下发参数 —— 这正是「TYPE-C 通信与供电」的含义。<b>而烧录要在程序运行之前把代码写进 Flash</b>：那一刻 Flash 是空的、USB 外设没人初始化，唯一能说话的是出厂 ROM，而 F103 的 ROM 只会 USART1。两种能力不矛盾，是<b>时序不同</b>。</div>
+  <div class="warn"><b>两个高频混淆</b>：① 先前截图里的 <code>USB-SERIAL CH340 (COM9)</code> 是 <b>K210 亚博板</b>的，不是这块 STM32 板；两块板同时插电脑时别把那个 COM 口算到 STM32 头上。② 网上一批教程写「F103 把 BOOT0=1 就能 USB DFU」，那是把 F4 / F105 的能力套过来了 —— AN2606 Table 3 里 F10xxx 全系列明明白白只有 USART1。</div>
+
+  <h3>30 秒实测：让板子自己说话</h3>
+  <ul>
+    <li>① 用<b>确定能传数据</b>的 Type-C 线（很多线只有充电），板子只接这一根线到 PC，先别接 ST-Link / USB-TTL；插主板后置 USB 口</li>
+    <li>② 设备管理器盯住「端口 (COM 和 LPT)」「通用串行总线设备」「其他设备」，插拔一次看有无新增</li>
+    <li>③ 再把 <b>BOOT0 拨到 1、BOOT1 保持 0</b>，按一下 RESET，重新看一遍；也可打开 CubeProgrammer 选 <code>USB</code> 点刷新，看有没有 <code>USB1</code></li>
+  </ul>
+  <table>
+    <tr><th>实测结果</th><th>说明</th><th>方案怎么改</th></tr>
+    <tr><td>出现 <code>USB-SERIAL CH340 (COMx)</code></td><td>板上其实有 CH340（我读的原理图不完整 / 板子版本不同）</td><td><b>直接 CubeProgrammer 选 UART + BOOT0=1 下载，ST-Link 可省</b></td></tr>
+    <tr><td>出现 <code>STM32 BOOTLOADER</code> / <code>DFU in FS Mode</code>（VID_0483&amp;PID_DF11）</td><td>出厂预烧了 USB DFU bootloader</td><td><b>CubeProgrammer 选 USB 直接烧，一根 Type-C 线就够，ST-Link 省掉</b></td></tr>
+    <tr><td><b>什么都没出现</b></td><td>与原理图 + AN2606 + 厂商手册三者一致</td><td>按定稿：ST-Link SWD 为主，或外接 USB-TTL 走串口下载</td></tr>
+  </table>
+  <div class="ok"><b>这三条判据是硬事实，比我读图和查资料都可靠。若实测出现前两种结果，前面所有「Type-C 不能直烧 / ST-Link 必买」的结论立即作废，按实测改方案，采购清单同步调整。</b>把设备管理器插拔前后的变化贴回来即可。</div>
+  <div class="note"><b>排除假阴性</b>：若 Type-C 线是充电线（无 D+/D−），三种结果都会显示「什么都没出现」。换一根能传数据的线再测；板上若有两个 USB 座，两个都试一遍。</div>
+</section>
+
+<section>
+  <h2>想只用一根 Type-C 线：把下载口做出来</h2>
+  <p class="sub">这个诉求成立 —— Type-C 不该只是个供电口。做法是<b>一次性</b>往 Flash 烧入 USB bootloader，之后它就一直是下载口，也是运行时通信口。</p>
+  <table>
+    <tr><th>阶段</th><th>做什么</th><th>之后每次烧录</th></tr>
+    <tr><td><b>一次性</b>（约 10 分钟）</td><td>用 ST-Link 或串口把 USB bootloader 烧到 <code>0x08000000</code></td><td>—</td></tr>
+    <tr><td><b>之后</b></td><td>插 Type-C 一根线（供电 + 数据）</td><td>PC 用 dfu-util / hid-flash / CubeProgrammer 的 USB 模式下载；<b>不再需要调试器、不再拨 BOOT0</b></td></tr>
+  </table>
+  <div class="note"><b>厂商文档佐证</b>：立创·地阔星官方入门手册的「程序下载」章节只列了 DAP-LINK、ST-LINK-V2、串口烧录三种，<b>没有 USB DFU 章节</b> → 出厂确实没预烧 USB bootloader，所以第一次必须借一次调试器或串口。这就是「先有鸡还是先有蛋」，绕不过去，但只需要做一次。</div>
+
+  <h3>两种 bootloader 与代价</h3>
+  <table>
+    <tr><th>方案</th><th>占用 Flash</th><th>App 起始地址</th><th>上位机</th><th>驱动</th></tr>
+    <tr><td><b>HID bootloader</b>（Serasidis）</td><td>约 2 KB</td><td>常见 0x08000800</td><td><code>hid-flash</code> 专用小工具</td><td><b>免驱</b>（HID 类）</td></tr>
+    <tr><td><b>STM32duino / Maple DFU 2.0</b></td><td>8 KB（原版 20 KB）</td><td>0x08002000</td><td><code>dfu-util</code> 或 CubeProgrammer 的 USB 模式</td><td>需 WinUSB / libusb（Zadig 或 CubeProgrammer 自带 DFU 驱动）</td></tr>
+  </table>
+  <p class="sub">地址以所用 bootloader 二进制的说明为准，上表只是常见配置。HID 免驱最省事但工具链小众；Maple DFU 能被 CubeProgrammer 直接认到，代价是 8 KB Flash 与驱动。</p>
+  <div class="warn"><b>必须一并改的 3 处</b>：① 链接脚本 / CubeIDE 的 Flash 起始地址改到 app 区；② 程序开头设 <code>SCB-&gt;VTOR</code> 指向新向量表；③ 中断向量表偏移。漏一处就会「烧进去了但一进中断就跑飞」。<b>而且 CubeIDE 不再能一键 Debug</b>：断点、单步、寄存器视图都没了，要配 External Tools 跑下载命令。</div>
+  <div class="ok"><b>与本项目定稿完全兼容</b>：bootloader 只用 PA11 / PA12（USB）与 PC13（LED），不碰 v2 的 A00~A07、A09/A10、B12/B13、PA13/PA14；原理图有 8 MHz HSE，USB 需要的 48 MHz 可由 PLL 产生。<b>SWD 仍然可用</b>，ST-Link 随时能全片擦除清掉 bootloader、把程序改回 0x08000000 —— 两条路可以共存，不会把自己锁死。</div>
+
+  <h3>「更简单」要分阶段看</h3>
+  <table>
+    <tr><th>阶段</th><th>推荐通道</th><th>每次操作</th><th>在线调试</th></tr>
+    <tr><td><b>开发期</b>：调步进时序、USART2 与 K210 状态机、限位中断</td><td><b>ST-Link 常驻插着</b></td><td>CubeIDE 点一下 Debug → 编译、下载、复位、进调试，<b>一步完成</b></td><td><span class="badge b-ok">能</span></td></tr>
+    <tr><td><b>定型 / 交付期</b>：装置给别人用、现场升级固件</td><td><b>Type-C + USB bootloader</b></td><td>插一根线跑一条下载命令；不用带调试器、不用开机壳</td><td><span class="badge b-no">不能</span></td></tr>
+  </table>
+  <div class="ok"><b>结论</b>：USB 直连的价值在<b>交付后升级方便</b>，不在开发期省事 —— 开发期 ST-Link 一直插着反而操作最少，还能单步调试；USB bootloader 会把「点一下」变成「导出 bin + 跑命令 + 让板子进 bootloader」。<b>建议先按定稿把整机调通，定型后再决定是否烧 USB bootloader 把 Type-C 变成升级口。采购清单不变，ST-Link 仍买。</b></div>
+
+  <h3>另一个「一根线」思路：一键下载电路</h3>
+  <div class="note">若目标只是<b>免去每次拨 BOOT0</b>：给外接 USB-TTL 加 CH340 的 DTR / RTS → 两个三极管（S8050 / S8550 之类）自动控制 NRST 与 BOOT0，配合上位机「DTR 低电平复位、RTS 高电平进 BootLoader」选项，即可 PC 上一键下载。<b>不占 Flash、不改程序地址、保留 SWD</b>，但要额外焊几个元件、仍无在线调试。BOOT0 必须有下拉电阻，否则上电毛刺会误入 ISP 模式。</div>
+  <div class="note"><b>Type-C 现在也不是摆设</b>：① 方案 B 里它承担整块板的 5 V 供电（省掉 Buck）；② 用户程序可把 PA11/PA12 配成 USB CDC 虚拟串口，用于上位机参数下发、日志与运行时通信，不用再接任何线；③ 定型后还能变成固件升级口。原理图上 1.5K 上拉、CC 下拉都是为 USB Device 准备的，硬件能力完整，缺的只是固件。</div>
+</section>
+
+<section>
+  <h2>烧录实操：软件与首次验证</h2>
+  <h3>硬件接线（4 根线）</h3>
+  <table>
+    <tr><th>ST-Link V2</th><th>板子 SWD 接口 H1</th><th>线号</th><th>备注</th></tr>
+    <tr><td>3.3 V / VTref</td><td><code>3V3</code></td><td>N12</td><td><b>电平参考，不是给板供电</b>；板子由 Type-C 单独供 5 V。若克隆头这一脚是电源输出、接上后板子异常，用万用表确认，必要时只接下面 3 线并改用 Hot Plug 模式</td></tr>
+    <tr><td>SWDIO</td><td><code>DIO</code>（PA13）</td><td>N45</td><td>与 SWCLK 不要接反</td></tr>
+    <tr><td>SWCLK</td><td><code>CLK</code>（PA14）</td><td>N46</td><td>连不上可把 SWD 频率降到 1.8 MHz 以下</td></tr>
+    <tr><td>GND</td><td><code>GND</code></td><td>N48</td><td><b>必须共地</b>，只接两根数据线是连不上的头号原因</td></tr>
+    <tr><td>NRST（可选）</td><td>排针 <code>RST</code></td><td>N47</td><td>H1 四针没有 NRST；需要 Connect under reset 时才从右侧排针引</td></tr>
+  </table>
+  <p class="sub">克隆 ST-Link 的引脚丝印各家不同，<b>按自己板上的丝印接</b>，不要照抄固定顺序。</p>
+
+  <h3>软件（都免费）</h3>
+  <table>
+    <tr><th>工具</th><th>作用</th><th>建议</th></tr>
+    <tr><td><b>STM32CubeProgrammer</b></td><td>独立烧录：连 SWD / 烧 hex 或 bin / 改 Option Bytes / 全片擦除 / 装 ST-Link USB 驱动</td><td><b>必装</b>。到货第一件事就是用它验证「ST-Link 能连上板子」，不用先写代码</td></tr>
+    <tr><td><b>STM32CubeIDE</b></td><td>写代码 + 编译 + 一键下载 + 在线单步调试</td><td>开发主力。<b>注意 2.0 版起 CubeMX 不再内置</b>，图形化配引脚需另装独立 CubeMX；想一个软件全包可装 1.x 稳定版</td></tr>
+    <tr><td>STM32CubeMX</td><td>图形化配引脚 / 时钟 / 生成初始化代码</td><td>CubeIDE 2.x 用户需单独装；1.x 用户已内置</td></tr>
+    <tr><td>STM32 ST-LINK Utility</td><td>老一代烧录工具</td><td><span class="badge b-no">别装</span> 官方已停止维护，新系统兼容差，教程里常见但别照抄</td></tr>
+    <tr><td>Keil MDK</td><td>商业 IDE</td><td>需 license，本项目不必要</td></tr>
+  </table>
+
+  <h3>首次上电 6 步</h3>
+  <ul>
+    <li>① 先装 CubeProgrammer（安装包自带 ST-Link USB 驱动），再插 ST-Link；设备管理器应出现 <code>STM32 STLink</code> / <code>ST-Link Debug</code>。无设备 → 换数据线、换主板后置 USB 口、别用 HUB</li>
+    <li>② 按上表接 4 线，板子 Type-C 接 5 V 充电器，<b>BOOT0 = 0、BOOT1 = 0</b>（正常从 Flash 启动）</li>
+    <li>③ CubeProgrammer 左侧选 <code>ST-LINK</code>，接口 <code>SWD</code>，端口选到调试器，点 <code>Connect</code>；能读出 Device ID 与 Flash 容量即硬件链路 OK</li>
+    <li>④ 烧录时固件起始地址固定 <code>0x08000000</code>；选 hex / bin → <code>Download</code> → 校验</li>
+    <li>⑤ 烧完复位运行；若没反应，先查 BOOT0 是否还停在 1</li>
+    <li>⑥ 之后在 CubeIDE 里直接点「Debug / Run」即可下载并单步调试，不用再开 CubeProgrammer</li>
+  </ul>
+
+  <h3>常见报错速查</h3>
+  <table>
+    <tr><th>现象</th><th>原因</th><th>处理</th></tr>
+    <tr><td>设备管理器无 STLink / 黄色叹号</td><td>驱动或 USB 线</td><td>装 STSW-LINK009（CubeProgrammer 自带）；卸载异常设备并勾选删除驱动后重启；换数据线</td></tr>
+    <tr><td>No ST-LINK detected（能识别但连不上芯片）</td><td>SWD 侧问题</td><td>查共地、SWDIO/SWCLK 是否接反、VTref 是否接、板子是否真的上电；降 SWD 频率</td></tr>
+    <tr><td>提示 Connect under reset</td><td>程序把 PA13/PA14 配成 GPIO 或芯片处于低功耗</td><td>H1 无 NRST：按住板子 <code>RESET</code> 点 Connect 再松开（Hot Plug），或把 ST-Link 的 NRST 引到 <code>RST</code> 排针（N47）</td></tr>
+    <tr><td>烧录成功但程序不跑</td><td>BOOT0 还停在 1 / 地址不对</td><td>BOOT0 拨回 0 并复位；确认起始地址 0x08000000</td></tr>
+    <tr><td>克隆 ST-Link 突然变砖</td><td>点了官方固件升级</td><td><b>克隆版不要跑 Firmware upgrade</b>，官方升级器会校验真伪，很多克隆会直接变砖；能用就别升</td></tr>
+  </table>
+
+  <div class="note"><b>没有板载 LED 怎么验证烧录成功？</b>原理图读到 LED ×2，多半是电源 / USB 指示灯，<b>不一定有用户可控灯</b>。首选 <b>Keil Debug 单步 / 断点</b>（ST-Link 能直接看见程序在跑，比点灯强）；其次用<b>必买的万用表</b>量 GPIO 翻转：烧 <code>stm32/00_flash_test.c</code> 让 PA0 约 0.5 s 翻转，红表笔接 <code>A00</code>、黑表笔接 <code>GND</code>，直流档看 0 V ↔ 3.3 V 跳变。另有烧录日志 Verify、外接 LED、USART1 printf 三条备选。Keil 配置 5 个坑与 MDK-Lite 32 KB 限制见 <code>stm32/README.md</code> §0.1。</div>
+
+  <h3>备用路径 ③：不买 ST-Link 也能烧</h3>
+  <div class="note">外接 USB-TTL（CH340 / CP2102，5~8 元）→ <code>TX 接 PA10 (A10)</code>、<code>RX 接 PA9 (A9)</code>、共地、<b>只接 3.3 V TTL 电平，别接 5 V 到 MCU 引脚</b>；BOOT0=1、BOOT1=0、按复位进 system memory；CubeProgrammer 选 <code>UART</code>、对应 COM 口、<b>8E1</b>（波特率自动检测）→ Connect → Download；下完 <b>BOOT0 拨回 0 再复位</b>。这是立创官方入门手册给的方法，可行，代价是每次下载都要拨跳线且没有在线调试。本项目要调步进时序和串口状态机，仍推荐买 ST-Link。</div>
+</section>
+
+<section>
+  <h2>严谨性说明与图例</h2>
+  <p class="sub">本图采用<b>网络标号</b>画法：每个引脚旁标一个唯一线号 <code>N##</code>，两端标号相同即表示这两点用一根线直连；线号、线色、串接元件与确认状态见后面的 Netlist 表。这样比画满交叉线更不易接错，也便于逐根打勾。</p>
+  <div class="legend">
+    <span><i style="border-color:#c0392b"></i>红：12 V + / 5 V +</span>
+    <span><i style="border-color:#333"></i>黑：GND（星型单点共地）</span>
+    <span><i style="border-color:#1d6fb8"></i>蓝：STEP / DIR / EN 控制</span>
+    <span><i style="border-color:#178a58"></i>绿：数据线（UART / SWD / USB 调试）</span>
+    <span><i style="border-color:#a86a12"></i>黄：限位信号</span>
+    <span><i style="border-color:#8b98a5"></i>灰：电机相线 / 配置跳线</span>
+  </div>
+  <div class="note">
+    <span class="badge b-ok">已确认</span>STM32F103 引脚复用、A4988 引脚定义与电平、共地要求、Vref 公式 —— 均已核实。<br>
+    <span class="badge b-todo">待现场确认</span>K210 侧 UART1 的<b>物理 IO 编号</b>、亚博板 WiFi 串口跳线、STM32 板 5 V 输入排针位置、A4988 板上 Rsense 丝印、ST-Link 克隆头的引脚定义 —— 这些不能靠猜，见文末确认清单。<br>
+    <span class="badge b-no">不要照抄</span><code>config.py</code> 里 <code>PINS = {"tx":10,"rx":9}</code> 是早期占位值，<b>不是实测结果</b>，联调前必须验证。
+  </div>
+</section>
+
+<section>
+  <h2>供电方案二选一（关系到会不会烧板）</h2>
+  <p class="sub">STM32F103C8T6 最小系统板自带 USB 口（Type-C 或 Micro-USB，视板子版本）。5 V 经板载 LDO（AMS1117-3.3 / TX6211B）转 3.3 V，可以直接给板子供电，因此 12→5 V 降压模块<b>不是必需件</b>。</p>
+  <table>
+    <tr><th>项目</th><th>方案 A · Buck 12→5 V（Sheet A 原图）</th><th>方案 B · 板载 Type-C 供电（推荐）</th></tr>
+    <tr><td>STM32 的 5 V 来源</td><td>12 V 电源 → Buck → 5 V 排针</td><td>独立 5 V 充电器 → 板载 Type-C / Micro-USB</td></tr>
+    <tr><td>用到的线号</td><td><code>N06 N07 N08 N09</code></td><td>新增 <code>N08b</code>（USB 线）；<b>N06/N07/N08/N09 全部不接</b></td></tr>
+    <tr><td>Buck 模块</td><td>必需</td><td><b>可省</b>（约省 5~10 元）</td></tr>
+    <tr><td>3.3 V 从哪来</td><td>板载 LDO，不变</td><td>板载 LDO，不变 → <code>N10 N11 N12</code> 保留</td></tr>
+    <tr><td>与电机电源隔离</td><td>共用 12 V 开关电源</td><td><b>完全独立</b>，逻辑侧噪声更小，与 K210 独立供电思路一致</td></tr>
+    <tr><td>5 V 适配器数量</td><td>1 个（只给 K210）</td><td>2 个，或<b>一个双口 USB 充电器</b>同时供 STM32 + K210</td></tr>
+    <tr><td>共地要求</td><td>必须</td><td>必须：USB 的 GND 仍要接入星型共地点</td></tr>
+  </table>
+  <div class="warn">
+    <ul>
+      <li><b>两个 5 V 源禁止同时存在</b>：板子 5 V 排针与 USB VBUS 直连、无保护，USB 供电 + Buck 5 V 并联会电流倒灌，损坏板载 LDO 或充电器 / PC USB 口。同理，从 <code>3.3 V</code> 排针直供时也别插 USB。</li>
+      <li><b>3.3 V 排针绝不能加 5 V</b>：VDD 上限 3.6 V，接错芯片当场报废。</li>
+      <li><b>原理图确认：Type-C 为原生 USB（D+/D− → PA12/PA11），板上没有 CH340</b> → 不能直烧；PA9/PA10 是干净排针。v2 仍把 K210 放 USART2，把 PA9/PA10 空出来留作 printf 调试与备用串口下载。下载统一走 SWD + ST-Link。</li>
+      <li>建议用<b>隔离的手机充电器 / 充电宝</b>，不要长期用 PC USB 口供电：PC 的地会引入地环路，插拔浪涌也不利调试。</li>
+      <li>用双口充电器同时供 STM32 和 K210 时，两者 GND 已在充电器内部共地，只需把这个共同地<b>接星型共地点一次</b>即可。</li>
+      <li>板载 LDO 输出约 300 mA~1 A，带 STM32（约 25~30 mA）+ 两块 A4988 的 VDD + 限位上拉 + ST-Link VTref 绰绰有余；但<b>不要从 3.3 V 排针给 K210、电机或 LED 灯带供电</b>。</li>
+    </ul>
+  </div>
+  <div class="ok">推荐做法：12 V/5 A 只给两块 A4988 的 VMOT；一个双口 5 V 充电器分别接 K210 与 STM32 的 USB 口；三个电源的正极各自独立，GND 全部汇到星型共地点。这样接线最少、噪声最小，还省掉 Buck。</div>
+</section>
+
+<section>
+  <h2>最终定稿 v2 · 引脚分配与采购结论（实际接线以本节为准）</h2>
+  <p class="sub"><b>原理图（立创·地阔星 F103C8T6，嘉立创EDA 2024-06-13）确认</b>：Type-C 的 D+/D− 直连 <code>PA12 / PA11</code>（USB_DP/DM，配 1.5K 上拉），<b>全图无 CH340 / CP2102</b>；另有 <code>SWD 下载接口 H1</code>、<code>BOOT 模式选择</code>、<code>LDO 5V→3.3V</code>。因此 Type-C 只能供电 + 原生 USB，<b>不能直烧</b>。v2 引脚分配保持不变：K210 走 USART2，PA9/PA10 空出作调试/备用串口下载。</p>
+  <table>
+    <tr><th>功能</th><th>STM32 引脚</th><th>板上排针丝印</th><th>去向 / 线号</th></tr>
+    <tr><td><b>K210 串口</b></td><td><b>USART2</b>：PA2 (TX) / PA3 (RX)</td><td><code>A02 / A03</code></td><td>N41 / N42 → K210 UART1 交叉，各串 100~220 Ω</td></tr>
+    <tr><td>Z 轴 STEP / DIR</td><td>PA0 (TIM2_CH1) / PA1</td><td><code>A00 / A01</code></td><td>N21 / N22 → A4988 #1</td></tr>
+    <tr><td><b>泵 STEP / DIR</b></td><td><b>PA6 (TIM3_CH1) / PA7</b></td><td><code>A06 / A07</code></td><td>N31 / N32 → A4988 #2（由原 PA2/PA3 挪来）</td></tr>
+    <tr><td>两块驱动 EN</td><td>PB12 / PB13</td><td><code>B12 / B13</code></td><td>N23 / N33，低有效，上电默认禁用</td></tr>
+    <tr><td>限位 ×2</td><td>PA4 / PA5（EXTI4 / EXTI5）</td><td><code>A04 / A05</code></td><td>N51 / N52，10 kΩ 上拉 + 100 nF 防抖</td></tr>
+    <tr><td><b>下载</b></td><td>SWD：PA13 / PA14</td><td>板底 4 针 <code>3V3 / DIO / CLK / GND</code></td><td>N45 / N46 / N48 + N12；NRST 从右侧 <code>RST</code> 排针单独引 N47</td></tr>
+    <tr><td><b>PA9 / PA10</b></td><td><b>空置</b></td><td><code>A09 / A10</code></td><td>专供板载 Type-C（串口下载 / 运行时调试），不再与 K210 抢线</td></tr>
+    <tr><td>供电</td><td>5 V → 板载 Type-C；3.3 V 由板载 LDO</td><td><code>+5V / 3V3 / GND</code></td><td>N08b / N10 / N11 / N12 / N19</td></tr>
+  </table>
+  <div class="ok"><b>原理图确认后的三个结论</b>：① Type-C 是原生 USB，按 AN2606 的 F103 无 ROM USB DFU，<b>不能用它直接烧录</b>；② 板上明确有 <code>SWD 下载接口 H1（3V3 / SWDIO / SWCLK / GND）</code>，<b>ST-Link 是唯一能在线调试的主下载通道</b>（外接 USB-TTL 走串口下载可替代，但无调试）；③ PA9/PA10 无任何芯片占用，空出来可接外接 USB-TTL 做 printf 调试或串口下载（BOOT0=1、8E1）。v2 引脚分配保持不变。<code>PA13/PA14</code> 已被 SWD 占用，CubeMX 里不要配成 GPIO。</div>
+  <div class="note"><b>采购定稿</b>：买 ST-Link V2；<b>不买</b> Buck 12→5 V（供电走板载 Type-C，方案 B）、三极管 / MOS / L298N / ULN2003；外接 USB-TTL 为<b>可选非必需</b>（printf 调试或串口下载用）。其余按 <code>bom.html</code>。本文件后面的类型判别与解法章节保留作为通用原理说明，<b>实际接线以本节与「原理图确认」为准</b>。</div>
+</section>
+
+<!-- ===== Sheet A 功率 ===== -->
+<section>
+  <h2>Sheet A · 功率与驱动接线</h2>
+  <p class="sub">12 V 与 5 V 正极分开，GND 在电源负端星型单点汇合；急停只断泵的 VMOT。</p>
+
+  <svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="功率与驱动引脚接线图">
+    <title>功率与驱动引脚接线图</title>
+    <desc>12V 5A 电源经红色 12V 正极汇流条供给两块 A4988 与降压模块，急停按钮串在泵的 VMOT 回路；K210 由独立 5V 适配器供电但 GND 必须接入公共地；每个 A4988 的 VMOT 与 GND 之间并 100 微法电解电容。</desc>
+    <style>
+      .t{font:13px system-ui,"Microsoft YaHei",sans-serif;fill:#1b2026}
+      .s{font:12px system-ui,"Microsoft YaHei",sans-serif;fill:#5c6874}
+      .h{font:13px system-ui,"Microsoft YaHei",sans-serif;fill:#1b2026;font-weight:600}
+      .bx{fill:#eef3f7;stroke:#7d8b98;stroke-width:1.2}
+      .cap{fill:#fff;stroke:#7d8b98;stroke-width:1}
+      .pwr{fill:none;stroke:#c0392b;stroke-width:2.6}
+      .gnd{fill:none;stroke:#333;stroke-width:2}
+      .five{fill:none;stroke:#178a58;stroke-width:2.2}
+      .dash{fill:none;stroke:#8b98a5;stroke-width:1.4;stroke-dasharray:5 4}
+    </style>
+
+    <rect x="34" y="30" width="190" height="86" rx="9" class="bx"/>
+    <text class="h" x="46" y="54">12 V / 5 A 开关电源</text>
+    <text class="s" x="46" y="74">L / N ← 220 V AC</text>
+    <text class="s" x="46" y="94">V+ <tspan fill="#c0392b">N01</tspan>　V− <tspan fill="#333">N02</tspan></text>
+
+    <rect x="760" y="30" width="206" height="86" rx="9" class="bx"/>
+    <text class="h" x="772" y="54">独立 5 V / 2 A 适配器</text>
+    <text class="s" x="772" y="74">Type-C → K210（正极独立）</text>
+    <text class="s" x="772" y="94">5 V+ <tspan fill="#c0392b">N13</tspan>　GND <tspan fill="#333">N14</tspan> → 公共地</text>
+
+    <line class="pwr" x1="129" y1="116" x2="129" y2="148"/>
+    <line class="pwr" x1="129" y1="148" x2="700" y2="148"/>
+    <text class="s" x="140" y="142" fill="#c0392b">12 V + 汇流条（红，18 AWG）</text>
+
+    <!-- A4988 #1 -->
+    <rect x="34" y="182" width="286" height="216" rx="9" class="bx"/>
+    <text class="h" x="46" y="206">A4988 #1 · Z 轴</text>
+    <text class="s" x="46" y="230">VMOT　<tspan fill="#c0392b">N03</tspan> ← 12 V+</text>
+    <text class="s" x="46" y="252">GND(功率/逻辑两脚)　<tspan fill="#333">N17</tspan></text>
+    <text class="s" x="46" y="274">VDD　<tspan fill="#c0392b">N10</tspan> ← STM32 3.3 V</text>
+    <text class="s" x="46" y="296">100 µF 电解　<tspan fill="#1d6fb8">N15a</tspan>：+ 接 VMOT，− 接 GND</text>
+    <text class="s" x="46" y="318">100 nF 陶瓷　<tspan fill="#1d6fb8">N16a</tspan>：VDD–GND</text>
+    <text class="s" x="46" y="340">STEP <tspan fill="#1d6fb8">N21</tspan>　DIR <tspan fill="#1d6fb8">N22</tspan>　EN <tspan fill="#1d6fb8">N23</tspan></text>
+    <text class="s" x="46" y="362">RST↔SLP <tspan fill="#8b98a5">N24</tspan>　MS1/2/3 <tspan fill="#8b98a5">N25</tspan> → 3.3 V</text>
+    <text class="s" x="46" y="384">1A/1B <tspan fill="#8b98a5">N27</tspan>　2A/2B <tspan fill="#8b98a5">N28</tspan> → 电机</text>
+
+    <!-- 急停 + A4988 #2 -->
+    <rect x="352" y="158" width="286" height="34" rx="6" fill="#f8d7d2" stroke="#c0392b"/>
+    <text class="t" x="364" y="180">急停（常闭自锁）　<tspan fill="#c0392b">N04 进 / N05 出</tspan></text>
+    <rect x="352" y="202" width="286" height="196" rx="9" class="bx"/>
+    <text class="h" x="364" y="226">A4988 #2 · 泵</text>
+    <text class="s" x="364" y="250">VMOT　<tspan fill="#c0392b">N05</tspan> ← 急停输出</text>
+    <text class="s" x="364" y="272">GND(功率/逻辑两脚)　<tspan fill="#333">N18</tspan></text>
+    <text class="s" x="364" y="294">VDD　<tspan fill="#c0392b">N11</tspan> ← STM32 3.3 V</text>
+    <text class="s" x="364" y="316">100 µF <tspan fill="#1d6fb8">N15b</tspan>　100 nF <tspan fill="#1d6fb8">N16b</tspan></text>
+    <text class="s" x="364" y="338">STEP <tspan fill="#1d6fb8">N31</tspan>　DIR <tspan fill="#1d6fb8">N32</tspan>　EN <tspan fill="#1d6fb8">N33</tspan></text>
+    <text class="s" x="364" y="360">RST↔SLP <tspan fill="#8b98a5">N34</tspan>　MS1/2/3 <tspan fill="#8b98a5">N35</tspan> → 3.3 V</text>
+    <text class="s" x="364" y="382">1A/1B <tspan fill="#8b98a5">N37</tspan>　2A/2B <tspan fill="#8b98a5">N38</tspan> → 泵电机</text>
+
+    <!-- Buck + STM32 电源 -->
+    <rect x="670" y="182" width="296" height="116" rx="9" class="bx"/>
+    <text class="h" x="682" y="206">Buck 12 → 5 V（方案 A 可选）</text>
+    <text class="s" x="682" y="230">IN+ <tspan fill="#c0392b">N06</tspan>　IN− <tspan fill="#333">N07</tspan></text>
+    <text class="s" x="682" y="252">OUT 5 V <tspan fill="#c0392b">N08</tspan> → STM32 5 V 排针（禁与 USB 并用）</text>
+    <text class="s" x="682" y="274">OUT GND <tspan fill="#333">N09</tspan> → 公共地</text>
+    <text class="s" x="682" y="292" fill="#c0392b">板载 LDO 转 3.3 V（N10/11/12）；方案 B 用 N08b 接 Type-C，本模块省略</text>
+
+    <rect x="670" y="316" width="296" height="82" rx="9" class="bx"/>
+    <text class="h" x="682" y="340">K210 视觉板</text>
+    <text class="s" x="682" y="362">5 V 来自独立适配器 <tspan fill="#c0392b">N13</tspan></text>
+    <text class="s" x="682" y="382" fill="#c0392b">GND 必须接入公共地 <tspan fill="#333">N19</tspan>，UART 才能工作</text>
+
+    <!-- 12V 分支 -->
+    <line class="pwr" x1="177" y1="148" x2="177" y2="182"/>
+    <line class="pwr" x1="495" y1="148" x2="495" y2="158"/>
+    <line class="pwr" x1="495" y1="192" x2="495" y2="202"/>
+    <line class="pwr" x1="818" y1="148" x2="818" y2="182"/>
+
+    <!-- GND 汇流条：只画模块底部短垂线，其余按网络标号 N02/N07/N09/N14/N17/N18/N19/N48 接入 -->
+    <line class="gnd" x1="40" y1="452" x2="960" y2="452"/>
+    <text class="s" x="44" y="446">GND 星型单点汇流条（黑）· N02 / N07 / N09 / N14 / N17 / N18 / N19 / N48 全部汇入此处</text>
+    <line class="gnd" x1="177" y1="398" x2="177" y2="452"/>
+    <line class="gnd" x1="495" y1="398" x2="495" y2="452"/>
+    <line class="gnd" x1="818" y1="398" x2="818" y2="452"/>
+    <text class="s" x="824" y="424">N19 / N14</text>
+
+    <text class="s" x="40" y="484">电解电容有极性：+ 接 VMOT、− 接 GND；两个 A4988 的功率 GND 与逻辑 GND 引脚都要接到汇流条。</text>
+  </svg>
+
+  <div class="warn"><b>VDD 只能接 3.3 V，绝不能接 12 V VMOT</b>，否则立即烧毁 A4988。同理 <code>RST/SLP</code> 与 <code>MS1/2/3</code> 拉高一律拉到 <b>VDD 3.3 V</b>，不是 12 V。</div>
+</section>
+
+<!-- ===== Sheet B 逻辑与数据 ===== -->
+<section>
+  <h2>Sheet B · 逻辑控制与数据线</h2>
+  <p class="sub">绿色为传数据的线：K210 ↔ STM32 的 UART、PC ↔ STM32 的 SWD、PC ↔ K210 的调试 USB。</p>
+
+  <svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="逻辑控制与数据线接线图">
+    <title>逻辑控制与数据线接线图</title>
+    <desc>最终定稿 v2：Z 轴 STEP/DIR 用 PA0/PA1，泵 STEP/DIR 用 PA6/PA7（TIM3），K210 用 USART2 的 PA2/PA3 交叉相连并共地，PA9/PA10 整对空出专供板载 Type-C；PA13/PA14 接 ST-Link SWD；PA4/PA5 接带 RC 防抖的限位开关。</desc>
+    <style>
+      .t{font:13px system-ui,"Microsoft YaHei",sans-serif;fill:#1b2026}
+      .s{font:12px system-ui,"Microsoft YaHei",sans-serif;fill:#5c6874}
+      .h{font:13px system-ui,"Microsoft YaHei",sans-serif;fill:#1b2026;font-weight:600}
+      .bx{fill:#eef3f7;stroke:#7d8b98;stroke-width:1.2}
+      .sig{fill:none;stroke:#1d6fb8;stroke-width:2}
+      .uart{fill:none;stroke:#178a58;stroke-width:2.4}
+      .swd{fill:none;stroke:#178a58;stroke-width:1.8;stroke-dasharray:6 4}
+      .lim{fill:none;stroke:#a86a12;stroke-width:1.8}
+      .conf{fill:none;stroke:#c0392b;stroke-width:1.6;stroke-dasharray:4 3}
+    </style>
+
+    <!-- 左：两块 A4988 控制侧 -->
+    <rect x="30" y="40" width="280" height="196" rx="9" class="bx"/>
+    <text class="h" x="42" y="64">A4988 #1 · Z 轴（控制侧）</text>
+    <text class="s" x="42" y="90">STEP ← <tspan fill="#1d6fb8">N21</tspan>　PA0 / TIM2_CH1</text>
+    <text class="s" x="42" y="112">DIR　← <tspan fill="#1d6fb8">N22</tspan>　PA1</text>
+    <text class="s" x="42" y="134">EN　← <tspan fill="#1d6fb8">N23</tspan>　PB12（低有效）</text>
+    <text class="s" x="42" y="156">RST↔SLP 短接 → 3.3 V　<tspan fill="#8b98a5">N24</tspan></text>
+    <text class="s" x="42" y="178">MS1/MS2/MS3 → 3.3 V　<tspan fill="#8b98a5">N25</tspan></text>
+    <text class="s" x="42" y="200">VDD ← 3.3 V <tspan fill="#c0392b">N10</tspan>　GND <tspan fill="#333">N17</tspan></text>
+    <text class="s" x="42" y="222" fill="#c0392b">Vref 电位器：万用表校准点 N26</text>
+
+    <rect x="30" y="256" width="280" height="196" rx="9" class="bx"/>
+    <text class="h" x="42" y="280">A4988 #2 · 泵（控制侧）</text>
+    <text class="s" x="42" y="306">STEP ← <tspan fill="#1d6fb8">N31</tspan>　PA6 / TIM3_CH1</text>
+    <text class="s" x="42" y="328">DIR　← <tspan fill="#1d6fb8">N32</tspan>　PA7</text>
+    <text class="s" x="42" y="350">EN　← <tspan fill="#1d6fb8">N33</tspan>　PB13（低有效）</text>
+    <text class="s" x="42" y="372">RST↔SLP 短接 → 3.3 V　<tspan fill="#8b98a5">N34</tspan></text>
+    <text class="s" x="42" y="394">MS1/MS2/MS3 → 3.3 V　<tspan fill="#8b98a5">N35</tspan></text>
+    <text class="s" x="42" y="416">VDD ← 3.3 V <tspan fill="#c0392b">N11</tspan>　GND <tspan fill="#333">N18</tspan></text>
+    <text class="s" x="42" y="438" fill="#c0392b">Vref 电位器：万用表校准点 N36</text>
+
+    <!-- 中：STM32 -->
+    <rect x="350" y="40" width="300" height="412" rx="10" fill="#e7eef6" stroke="#1d6fb8" stroke-width="1.6"/>
+    <text class="h" x="500" y="66" text-anchor="middle" font-size="15">STM32F103C8T6（Blue Pill）</text>
+    <text class="s" x="362" y="94">PA0　TIM2_CH1 → STEP #1　<tspan fill="#1d6fb8">N21</tspan></text>
+    <text class="s" x="362" y="116">PA1　DIR #1　<tspan fill="#1d6fb8">N22</tspan></text>
+    <text class="s" x="362" y="138">PA6　TIM3_CH1 → STEP #2　<tspan fill="#1d6fb8">N31</tspan></text>
+    <text class="s" x="362" y="160">PA7　DIR #2　<tspan fill="#1d6fb8">N32</tspan></text>
+    <text class="s" x="362" y="182">PB12　EN #1（低有效）　<tspan fill="#1d6fb8">N23</tspan></text>
+    <text class="s" x="362" y="204">PB13　EN #2（低有效）　<tspan fill="#1d6fb8">N33</tspan></text>
+    <text class="s" x="362" y="228">PA4　EXTI4 上限位　<tspan fill="#a86a12">N51</tspan></text>
+    <text class="s" x="362" y="250">PA5　EXTI5 下限位 / 零位　<tspan fill="#a86a12">N52</tspan></text>
+    <text class="s" x="362" y="276" fill="#178a58">PA2　USART2_TX → K210 RX　<tspan fill="#178a58">N41</tspan></text>
+    <text class="s" x="362" y="298" fill="#178a58">PA3　USART2_RX ← K210 TX　<tspan fill="#178a58">N42</tspan></text>
+    <text class="s" x="362" y="324" fill="#178a58">PA13 SWDIO ↔ ST-Link　<tspan fill="#178a58">N45</tspan></text>
+    <text class="s" x="362" y="346" fill="#178a58">PA14 SWCLK ↔ ST-Link　<tspan fill="#178a58">N46</tspan></text>
+    <text class="s" x="362" y="368">NRST ↔ ST-Link（建议接）　<tspan fill="#178a58">N47</tspan></text>
+    <text class="s" x="362" y="394">3.3 V → VDD×2 / VTref　<tspan fill="#c0392b">N10 N11 N12</tspan></text>
+    <text class="s" x="362" y="416">GND → 星型共地点　<tspan fill="#333">N48</tspan></text>
+    <text class="s" x="362" y="438" fill="#c0392b">BOOT0 正常运行时必须 = 0</text>
+
+    <!-- 右：K210 -->
+    <rect x="690" y="40" width="280" height="150" rx="9" class="bx"/>
+    <text class="h" x="702" y="64">亚博 K210 视觉板</text>
+    <text class="s" x="702" y="88" fill="#178a58">UART1_RX ← <tspan fill="#178a58">N41</tspan>（串 100~220 Ω）</text>
+    <text class="s" x="702" y="110" fill="#178a58">UART1_TX → <tspan fill="#178a58">N42</tspan>（串 100~220 Ω）</text>
+    <text class="s" x="702" y="132" fill="#c0392b">GND ↔ 公共地 <tspan fill="#333">N19</tspan>（必须）</text>
+    <text class="s" x="702" y="154" fill="#a86a12">物理 IO 号待确认 · 查 WiFi 跳线复用</text>
+    <text class="s" x="702" y="176" fill="#178a58">Type-C ← PC（板载 CH340）N44 调试</text>
+
+    <!-- 右：ST-Link -->
+    <rect x="690" y="210" width="280" height="140" rx="9" class="bx"/>
+    <text class="h" x="702" y="234">ST-Link V2（SWD 调试 / 下载）</text>
+    <text class="s" x="702" y="258" fill="#178a58">SWDIO <tspan fill="#178a58">N45</tspan>　SWCLK <tspan fill="#178a58">N46</tspan></text>
+    <text class="s" x="702" y="280" fill="#178a58">NRST <tspan fill="#178a58">N47</tspan>　GND <tspan fill="#333">N48</tspan></text>
+    <text class="s" x="702" y="302">VTref → 3.3 V <tspan fill="#c0392b">N12</tspan>（电平参考，非供电）</text>
+    <text class="s" x="702" y="324" fill="#c0392b">板已由 Buck 供电 → 不再从 ST-Link 取 3.3 V</text>
+    <text class="s" x="702" y="344">USB → PC（下载 STM32 程序）</text>
+
+    <!-- 右：限位 -->
+    <rect x="690" y="370" width="280" height="82" rx="9" fill="#fdf3dd" stroke="#a86a12"/>
+    <text class="h" x="702" y="394">限位开关 ×2（RC 防抖）</text>
+    <text class="s" x="702" y="416">上限位 → PA4 <tspan fill="#a86a12">N51</tspan>　下限位 → PA5 <tspan fill="#a86a12">N52</tspan></text>
+    <text class="s" x="702" y="438">10 kΩ 上拉到 3.3 V；100 nF 到 GND；开关另一端接 GND</text>
+
+    <!-- 蓝色控制线束（示意两条通道） -->
+    <path class="sig" d="M310 100 L350 100"/>
+    <path class="sig" d="M310 316 L330 316 L330 150 L350 150"/>
+    <text class="s" x="316" y="90" fill="#1d6fb8">蓝</text>
+
+    <!-- UART 交叉实线 -->
+    <path class="uart" d="M650 276 L668 276 L668 88 L690 88"/>
+    <path class="uart" d="M690 110 L672 110 L672 298 L650 298"/>
+    <rect x="666" y="82" width="12" height="12" rx="2" fill="#fff" stroke="#178a58"/>
+    <rect x="666" y="104" width="12" height="12" rx="2" fill="#fff" stroke="#178a58"/>
+    <text class="s" x="676" y="256" fill="#178a58">N41 / N42 交叉</text>
+
+    <!-- SWD 虚线 -->
+    <path class="swd" d="M650 324 L670 324 L670 258 L690 258"/>
+    <text class="s" x="654" y="342" fill="#178a58">SWD</text>
+
+    <!-- 限位线 -->
+    <path class="lim" d="M690 416 L684 416 L684 228 L650 228"/>
+
+    <!-- 冲突提示 -->
+    <rect x="350" y="470" width="620" height="66" rx="9" fill="#fbe4e0" stroke="#c0392b"/>
+    <text class="h" x="362" y="494" fill="#c0392b">原理图确认：无板载 CH340；K210 走 USART2，PA9/PA10 空出作调试口</text>
+    <text class="s" x="362" y="516">N41/N42 改接 PA2/PA3（USART2），泵 STEP/DIR 改到 PA6/PA7（TIM3）；PA9/PA10 空出，可接外接 USB-TTL 做调试或串口下载。Type-C 是原生 USB 不能直烧；下载用 SWD + ST-Link（N45~N47）。</text>
+  </svg>
+</section>
+
+<section>
+  <h2>板载 Type-C / Micro-USB 到底是什么口（影响烧录与 USART1 占用）</h2>
+  <p class="sub">以下为通用原理说明（<b>本板原理图已确认属于类型 ② 原生 USB</b>）。F103C8T6 最小系统板的 USB 座在市面上有三种接法。按 AN2606，F103 中容量产品的 ROM bootloader <b>只支持 USART1（PA9 TX / PA10 RX，8E1、自动波特率），没有 USB DFU</b>。</p>
+  <table>
+    <tr><th>类型</th><th>USB 座后面接什么</th><th>插电脑的表现</th><th>能否用它烧录</th></tr>
+    <tr><td><b>① 板载 USB-TTL</b><br>CH340 / CH340C / CP2102</td><td>转换芯片的 TX/RX → <b>PA9 / PA10（USART1）</b>；STM32 的 PA11/PA12 通常未引出</td><td>设备管理器出现 <code>USB-SERIAL CH340 (COMx)</code></td><td><b>可以</b>：BOOT0=1、BOOT1=0、复位进 ROM bootloader，用 CubeProgrammer UART / FlyMcu 下载；下完 BOOT0=0 再复位。板载 Type-C 口本身就是下载口</td></tr>
+    <tr><td><b>② 原生 USB</b><br>PA11 / PA12<br><b>← 原理图确认：本板就是这型</b></td><td>USB D+/D− 直连 STM32，另有 5 V 供电</td><td>无 COM 口；空白片不会枚举成 DFU 设备</td><td><b>不能直烧</b>：ROM 里没有 USB DFU。需 ST-Link SWD，或先用 SWD 烧入第三方 USB bootloader（Maple / STM32duino）后才可走 USB</td></tr>
+    <tr><td><b>③ 纯供电口</b></td><td>只焊 VBUS / GND，D+/D− 和 TX/RX 都没接</td><td>电脑上无任何新设备</td><td>不能，只能供电</td></tr>
+  </table>
+  <div class="note"><b>判别方法</b>：① 插电脑看设备管理器，出现 <code>USB-SERIAL CH340</code> 即类型 ①；② 看 USB 座旁边有没有 CH340 / CP2102 丝印；③ 看商品详情写「板载 USB 转串口」还是「USB Device 口」。⚠️ 你之前截图里的 <code>USB-SERIAL CH340 (COM9)</code> 是 <b>K210 亚博板</b> 的 CH340，不是 STM32 板的，别混淆。另外注意：K210 板的 CH340 只能烧/调 K210，不能拿来烧 STM32。</div>
+  <div class="warn"><b>本板不存在这个坑</b>：原理图上没有 CH340，PA9/PA10 只是干净的拓展排针。类型 ①（板载 CH340）才会出现 TXD 常驻驱动 PA10 的抢线问题。v2 把 K210 放 USART2、空出 PA9/PA10，在这块板上的作用是<b>留出 printf 调试与备用串口下载口</b>，而不是规避抢线。</div>
+  <table>
+    <tr><th>解法</th><th>做法</th><th>下载方式</th><th>K210 接哪</th><th>评价</th></tr>
+    <tr><td>A（不适用）</td><td>选不带板载 USB-TTL 的板 / 断开 CH340 的 TX/RX</td><td>ST-Link SWD</td><td>USART1 PA9 / PA10</td><td>本板本来就没有 CH340，无需此步</td></tr>
+    <tr><td>B（不适用）</td><td>板载 CH340 串口下载</td><td>Type-C 串口下载</td><td>USART1 PA9 / PA10</td><td>本板 Type-C 是原生 USB，不支持</td></tr>
+    <tr><td><b>C（已采用 · 定稿 v2）</b></td><td>K210 走 <b>USART2（PA2 / PA3）</b>，泵 STEP/DIR 走 TIM3（PA6 / PA7），<b>PA9/PA10 空出</b></td><td>ST-Link SWD（原理图 H1）</td><td>USART2 PA2 / PA3</td><td><b>本项目采用</b>：留出 PA9/PA10 作 printf 调试与备用串口下载；全部图与表已按此重画</td></tr>
+  </table>
+  <div class="ok">定稿结论：<b>ST-Link 必买</b>（8~15 元）—— 原理图上 Type-C 是原生 USB、不能直烧，<b>SWD 接口 H1 是这块板唯一能在线调试的主下载通道</b>。若要走串口下载，须外接 USB-TTL 到 <code>A09/A10</code> 排针 + BOOT0=1、BOOT1=0、复位（<b>8E1</b>、自动波特率，下完拨回 0 再复位）；该模块列为可选、非必需。</div>
+</section>
+
+<section>
+  <h2>实物板确认（按蓝色最小系统板照片）</h2>
+  <p class="sub">照片中并排两块蓝色板，可见丝印与接口如下。能从照片确定的直接落到接线，不能确定的给现场验证方法。</p>
+  <table>
+    <tr><th>照片可见</th><th>判定</th><th>落到接线</th></tr>
+    <tr><td>底部 4 针 SWD 排针，丝印 <code>3V3 / DIO / CLK / GND</code></td><td><b>SWD 明确引出</b>，这是最确定的下载通道，ST-Link 可直接接</td><td><code>3V3</code>→N12、<code>DIO</code>→N45(PA13)、<code>CLK</code>→N46(PA14)、<code>GND</code>→N48。<b>这四针没有 NRST</b>；需要 Connect under reset 时，从右侧排针的 <code>RST</code> 单独引 N47</td></tr>
+    <tr><td>引脚丝印含 <code>A09 A10</code>（USART1）、<code>A02 A03</code>（USART2）、<code>A11 A12</code>（USB）、<code>RST</code>、<code>+5V</code>、<code>3V3</code>、<code>GND</code>、<code>BAT</code></td><td><b>定稿 v2</b>：K210 用 USART2 的 PA2/PA3；PA9/PA10 让给板载 Type-C；A11/A12 是 MCU 原生 USB 脚</td><td>N41 → <code>A02</code>、N42 → <code>A03</code>；泵 N31 → <code>A06</code>、N32 → <code>A07</code>；N19 共地接任意 <code>GND</code>；<code>A09/A10</code> 空置；<code>BAT</code>(VBAT) 不接</td></tr>
+    <tr><td>板上有<b>两个 USB 座</b>（顶部 Type-C + 中部 Micro-USB / 方形 USB 座），并有 BOOT 相关跳线与丝印</td><td><b>原理图确认：Type-C 的 D+/D− → PA12/PA11（USB_DP/DM），配 1.5K 上拉；CC1/CC2 下拉；VBUS→+5V</b>。全图无 CH340 / CP2102</td><td>供电任选一个 USB 口接 5 V 充电器；<b>不要两个口同时接不同电源</b>。<code>+5V</code> 排针通常与 USB VBUS 直连，选方案 B 时不要再往它接 Buck</td></tr>
+    <tr><td><b>原理图确认：无 CH340</b></td><td><b>类型 ② 原生 USB 确定</b> → 按 AN2606 不能用它直接烧录</td><td>以 SWD 接口 H1 为下载通道；PA9/PA10 是干净排针</td></tr>
+  </table>
+  <div class="note"><b>已由原理图定案，无需实测</b>：全图可见的 IC 只有 LDO、STM32F103C8T6、8 MHz 与 32.768 kHz 晶振，没有任何 USB-TTL 芯片。此前口头说的「CH340」应是指 <b>K210 亚博板</b> 的板载 CH340（COM9），那是给 K210 用的，不是这块 STM32 板。插电脑时 STM32 板不会新增 COM 口。</div>
+  <div class="warn"><b>这块板确定用 SWD 接口 H1 + ST-Link 下载</b>（原理图明确标注 <code>3V3 / PA13-SWDIO / PA14-SWCLK / GND</code>，四针无 NRST）。Type-C 只用于 5 V 供电与原生 USB；<b>不能直烧</b>。串口下载需外接 USB-TTL 到 <code>A09/A10</code>（BOOT0=1、BOOT1=0、复位，8E1）。</div>
+  <div class="ok">引脚互不冲突：K210 走 <code>A02/A03</code>（USART2），泵走 <code>A06/A07</code>（TIM3），<code>A09/A10</code> 空出作调试/备用串口下载，<code>A11/A12</code> 归原生 USB，<code>PA13/PA14</code> 归 SWD。<code>PA13/PA14</code> 已被 SWD 占用，CubeMX 里不要配成 GPIO。</div>
+</section>
+
+<!-- ===== 局部详图 ===== -->
+<section>
+  <h2>局部详图 · 三处最容易接错的地方</h2>
+
+  <h3>详图 1 · A4988 一侧的完整引脚接法（两块板相同）</h3>
+  <svg viewBox="0 0 1000 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A4988 完整引脚接法详图">
+    <title>A4988 完整引脚接法详图</title>
+    <desc>VMOT 接 12V 并并联有极性的 100 微法电解电容，VDD 接 3.3V 并并 100 纳法，RST 与 SLP 短接后拉到 3.3V，MS1 到 MS3 显式拉到 3.3V 得到 1/16 细分，Vref 电位器用万用表对地测量。</desc>
+    <style>
+      .t{font:13px system-ui,"Microsoft YaHei",sans-serif;fill:#1b2026}
+      .s{font:12px system-ui,"Microsoft YaHei",sans-serif;fill:#5c6874}
+      .h{font:13px system-ui,"Microsoft YaHei",sans-serif;fill:#1b2026;font-weight:600}
+      .w{fill:none;stroke:#5c6874;stroke-width:1.6}
+      .r{fill:none;stroke:#c0392b;stroke-width:2}
+      .b{fill:none;stroke:#1d6fb8;stroke-width:1.8}
+    </style>
+    <rect x="360" y="30" width="280" height="160" rx="8" fill="#eef3f7" stroke="#7d8b98" stroke-width="1.3"/>
+    <text class="h" x="500" y="56" text-anchor="middle">A4988 模块</text>
+    <text class="s" x="376" y="82">VMOT　VDD　GND　GND</text>
+    <text class="s" x="376" y="104">STEP　DIR　EN</text>
+    <text class="s" x="376" y="126">RST　SLP　MS1　MS2　MS3</text>
+    <text class="s" x="376" y="148">1A　1B　2A　2B</text>
+    <text class="s" x="376" y="172">Vref（电位器中心）</text>
+
+    <text class="h" x="40" y="42">12 V +</text>
+    <line class="r" x1="40" y1="56" x2="360" y2="56"/>
+    <text class="s" x="46" y="76" fill="#c0392b">N03 / N05</text>
+
+    <rect x="180" y="96" width="10" height="30" fill="#fff" stroke="#1d6fb8"/>
+    <text class="s" x="60" y="108" fill="#1d6fb8">100 µF / 25 V</text>
+    <text class="s" x="60" y="126" fill="#c0392b">+ 朝 12 V，− 朝 GND</text>
+    <line class="b" x1="185" y1="96" x2="185" y2="56"/>
+    <line class="b" x1="185" y1="126" x2="185" y2="196"/>
+    <line class="w" x1="40" y1="196" x2="960" y2="196"/>
+    <text class="s" x="40" y="214">GND（N17 / N18）</text>
+
+    <text class="h" x="700" y="42">3.3 V（来自 STM32）</text>
+    <line class="r" x1="640" y1="56" x2="960" y2="56"/>
+    <line class="b" x1="820" y1="56" x2="820" y2="92"/>
+    <line class="b" x1="640" y1="92" x2="960" y2="92"/>
+    <text class="s" x="700" y="86" fill="#1d6fb8">N24 RST↔SLP 短接后拉高</text>
+    <line class="b" x1="880" y1="92" x2="880" y2="130"/>
+    <text class="s" x="700" y="124" fill="#1d6fb8">N25 MS1 / MS2 / MS3 全部显式拉高</text>
+    <text class="s" x="700" y="146" fill="#c0392b">不要靠悬空：不同克隆板内部上下拉相反</text>
+    <text class="s" x="700" y="168">全高 = 1/16 细分（3200 微步 / 转）</text>
+
+    <text class="s" x="40" y="160" fill="#c0392b">万用表黑表笔接 GND，红表笔测 Vref</text>
+  </svg>
+
+  <h3>详图 2 · 限位开关（上拉 + RC 防抖），两路相同</h3>
+  <svg viewBox="0 0 1000 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="限位开关上拉与 RC 防抖电路">
+    <title>限位开关上拉与 RC 防抖电路</title>
+    <desc>3.3V 经 10 千欧上拉电阻接到 GPIO 节点，节点同时经 100 纳法电容接地并经机械开关接地；STM32 可启用内部上拉代替外部 10 千欧电阻。</desc>
+    <style>
+      .t{font:13px system-ui,"Microsoft YaHei",sans-serif;fill:#1b2026}
+      .s{font:12px system-ui,"Microsoft YaHei",sans-serif;fill:#5c6874}
+      .w{fill:none;stroke:#a86a12;stroke-width:1.8}
+      .g{fill:none;stroke:#333;stroke-width:1.8}
+    </style>
+    <text class="t" x="40" y="44">3.3 V</text>
+    <line class="w" x1="100" y1="40" x2="300" y2="40"/>
+    <rect x="160" y="32" width="60" height="16" fill="#fff" stroke="#a86a12" stroke-width="1.5"/>
+    <text class="s" x="164" y="26">10 kΩ</text>
+    <line class="w" x1="300" y1="40" x2="300" y2="120"/>
+    <circle cx="300" cy="80" r="5" fill="#a86a12"/>
+    <line class="w" x1="300" y1="80" x2="620" y2="80"/>
+    <text class="t" x="630" y="84">PA4 / PA5（EXTI，N51 / N52）</text>
+    <text class="s" x="330" y="72" fill="#a86a12">节点 A</text>
+    <rect x="430" y="92" width="12" height="28" fill="#fff" stroke="#a86a12" stroke-width="1.5"/>
+    <line class="w" x1="436" y1="80" x2="436" y2="92"/>
+    <line class="g" x1="436" y1="120" x2="436" y2="140"/>
+    <text class="s" x="450" y="110">100 nF</text>
+    <line class="w" x1="220" y1="120" x2="220" y2="140"/>
+    <line class="w" x1="300" y1="120" x2="240" y2="120"/>
+    <circle cx="220" cy="104" r="4" fill="#fff" stroke="#a86a12" stroke-width="1.5"/>
+    <circle cx="220" cy="132" r="4" fill="#fff" stroke="#a86a12" stroke-width="1.5"/>
+    <text class="s" x="120" y="124">机械开关</text>
+    <line class="g" x1="40" y1="140" x2="960" y2="140"/>
+    <text class="s" x="40" y="156">GND　·　若启用 STM32 内部上拉，可省掉外部 10 kΩ，但 100 nF 建议保留</text>
+  </svg>
+
+  <h3>详图 3 · 数据线（UART 交叉 + 串阻 + 共地；SWD 为调试线）</h3>
+  <svg viewBox="0 0 1000 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UART 数据线与 SWD 调试线详图">
+    <title>UART 数据线与 SWD 调试线详图</title>
+    <desc>STM32 的 USART2 TX（PA2）经串联电阻接 K210 的 UART1 RX，RX（PA3）经串联电阻接 K210 的 UART1 TX，两端 GND 必须相连；ST-Link 的 SWDIO、SWCLK、NRST、GND 与 VTref 接入 STM32，调试线用虚线表示。</desc>
+    <style>
+      .t{font:13px system-ui,"Microsoft YaHei",sans-serif;fill:#1b2026}
+      .s{font:12px system-ui,"Microsoft YaHei",sans-serif;fill:#5c6874}
+      .h{font:13px system-ui,"Microsoft YaHei",sans-serif;fill:#1b2026;font-weight:600}
+      .g{fill:none;stroke:#178a58;stroke-width:2.2}
+      .d{fill:none;stroke:#178a58;stroke-width:1.6;stroke-dasharray:6 4}
+      .k{fill:none;stroke:#333;stroke-width:2}
+    </style>
+    <text class="h" x="40" y="34">STM32</text>
+    <text class="h" x="780" y="34">K210</text>
+    <text class="t" x="40" y="70">PA2　USART2_TX</text>
+    <rect x="300" y="58" width="70" height="16" fill="#fff" stroke="#178a58" stroke-width="1.5"/>
+    <text class="s" x="302" y="52">100~220 Ω</text>
+    <line class="g" x1="200" y1="66" x2="300" y2="66"/>
+    <line class="g" x1="370" y1="66" x2="770" y2="66"/>
+    <text class="t" x="778" y="70">UART1_RX（IO 待确认）</text>
+    <text class="s" x="580" y="58" fill="#178a58">N41</text>
+
+    <text class="t" x="40" y="116">PA3　USART2_RX</text>
+    <rect x="300" y="104" width="70" height="16" fill="#fff" stroke="#178a58" stroke-width="1.5"/>
+    <line class="g" x1="200" y1="112" x2="300" y2="112"/>
+    <line class="g" x1="370" y1="112" x2="770" y2="112"/>
+    <text class="t" x="778" y="116">UART1_TX（IO 待确认）</text>
+    <text class="s" x="580" y="104" fill="#178a58">N42</text>
+
+    <line class="k" x1="200" y1="160" x2="770" y2="160"/>
+    <text class="s" x="40" y="164">GND</text>
+    <text class="s" x="778" y="164">GND</text>
+    <text class="s" x="420" y="180" fill="#c0392b">N19 必须共地，否则 UART 无参考电平、数据全乱</text>
+
+    <line class="d" x1="40" y1="206" x2="960" y2="206"/>
+    <text class="s" x="40" y="224" fill="#178a58">虚线：ST-Link SWD（N45 SWDIO→PA13 / N46 SWCLK→PA14 / N47 NRST / N48 GND / N12 VTref→3.3 V），仅下载调试用，运行时可断开</text>
+  </svg>
+</section>
+
+<!-- ===== Netlist ===== -->
+<section>
+  <h2>完整 Netlist · 逐线接线表</h2>
+  <p class="sub">相同线号 = 同一根导线。接线时按行打勾，接完用万用表蜂鸣档逐根复核。</p>
+
+  <h3>A 组 · 电源与地</h3>
+  <table>
+    <tr><th>线号</th><th>起点</th><th>终点</th><th>线色 / 线径</th><th>串接元件</th><th>状态与备注</th></tr>
+    <tr><td>N01</td><td>12 V 电源 V+</td><td>12 V+ 汇流条</td><td>红 18 AWG</td><td>—</td><td><span class="badge b-ok">确认</span>先接汇流条再分支</td></tr>
+    <tr><td>N02</td><td>12 V 电源 V−</td><td>GND 星型单点</td><td>黑 18 AWG</td><td>—</td><td><span class="badge b-ok">确认</span>全系统唯一接地点</td></tr>
+    <tr><td>N03</td><td>12 V+ 汇流条</td><td>A4988 #1 VMOT</td><td>红 18~20 AWG</td><td>—</td><td><span class="badge b-ok">确认</span></td></tr>
+    <tr><td>N04</td><td>12 V+ 汇流条</td><td>急停按钮 IN</td><td>红 18~20 AWG</td><td>—</td><td><span class="badge b-ok">确认</span>常闭自锁</td></tr>
+    <tr><td>N05</td><td>急停按钮 OUT</td><td>A4988 #2 VMOT</td><td>红 18~20 AWG</td><td>—</td><td><span class="badge b-ok">确认</span>只断泵，Z 轴不受影响</td></tr>
+    <tr><td>N06 / N07</td><td>12 V+ / GND</td><td>Buck IN+ / IN−</td><td>红 / 黑</td><td>—</td><td><span class="badge b-todo">仅方案 A</span>方案 B 时整条不接，Buck 可省</td></tr>
+    <tr><td>N08</td><td>Buck OUT 5 V</td><td>STM32 5 V 排针（仅方案 A）</td><td>红 22 AWG</td><td>—</td><td><span class="badge b-no">禁止并用</span>方案 B 时此线必须不接，否则与 USB VBUS 并联倒灌</td></tr>
+    <tr><td>N09</td><td>Buck OUT GND</td><td>GND 汇流条</td><td>黑</td><td>—</td><td><span class="badge b-todo">仅方案 A</span>方案 B 时不接</td></tr>
+    <tr><td>N08b</td><td>独立 5 V 充电器 / 双口充电器 A 口</td><td>STM32 板载 Type-C 或 Micro-USB</td><td>USB 线</td><td>—</td><td><span class="badge b-ok">推荐</span>方案 B 供电线；正极独立，GND 仍需接星型共地点</td></tr>
+    <tr><td>N10 / N11</td><td>STM32 3.3 V</td><td>A4988 #1 / #2 VDD</td><td>红 24 AWG</td><td>—</td><td><span class="badge b-no">严禁</span>接 12 V 会烧驱动</td></tr>
+    <tr><td>N12</td><td>STM32 3.3 V</td><td>ST-Link VTref</td><td>红 24 AWG</td><td>—</td><td><span class="badge b-ok">确认</span>电平参考，不是供电</td></tr>
+    <tr><td>N13</td><td>独立 5 V/2 A +</td><td>K210 Type-C 5 V</td><td>USB 线</td><td>—</td><td><span class="badge b-ok">确认</span>正极与电机电源分开</td></tr>
+    <tr><td>N14 / N19</td><td>独立 5 V GND / K210 GND</td><td>GND 汇流条</td><td>黑</td><td>—</td><td><span class="badge b-no">必须</span>独立供电 ≠ 不共地</td></tr>
+    <tr><td>N15a / N15b</td><td>各 A4988 VMOT</td><td>同板 GND</td><td>—</td><td>100 µF / 25 V 电解 ×2</td><td><span class="badge b-no">必须</span>+ 朝 VMOT，紧靠模块</td></tr>
+    <tr><td>N16a / N16b</td><td>各 A4988 VDD</td><td>同板 GND</td><td>—</td><td>100 nF 陶瓷 ×2</td><td><span class="badge b-ok">确认</span>逻辑去耦</td></tr>
+    <tr><td>N17 / N18</td><td>各 A4988 两个 GND 脚</td><td>GND 汇流条</td><td>黑 20 AWG</td><td>—</td><td><span class="badge b-no">必须</span>功率地与逻辑地都接</td></tr>
+    <tr><td>N48</td><td>ST-Link GND</td><td>GND 汇流条</td><td>黑 24 AWG</td><td>—</td><td><span class="badge b-ok">确认</span>不接 GND 通信必失败</td></tr>
+  </table>
+
+  <h3>B 组 · Z 轴驱动</h3>
+  <table>
+    <tr><th>线号</th><th>STM32</th><th>A4988 #1</th><th>线色</th><th>备注</th></tr>
+    <tr><td>N21</td><td>PA0 / TIM2_CH1</td><td>STEP</td><td>蓝</td><td>上升沿走一个微步，硬件定时器出脉冲</td></tr>
+    <tr><td>N22</td><td>PA1</td><td>DIR</td><td>蓝</td><td>方向反了软件取反即可</td></tr>
+    <tr><td>N23</td><td>PB12</td><td>EN</td><td>蓝</td><td>低有效；<b>上电默认输出高（禁用）</b></td></tr>
+    <tr><td>N24</td><td>—</td><td>RST ↔ SLP 短接后 → 3.3 V</td><td>灰</td><td>否则芯片休眠不动；拉到 VDD 不是 12 V</td></tr>
+    <tr><td>N25</td><td>—</td><td>MS1 / MS2 / MS3 → 3.3 V</td><td>灰</td><td>显式全高 = 1/16；<b>不要靠悬空</b></td></tr>
+    <tr><td>N26</td><td>万用表红表笔</td><td>Vref 电位器中心（黑表笔 GND）</td><td>—</td><td>测量点，调到 0.8~0.96 V（Rsense = R100 时）</td></tr>
+    <tr><td>N27 / N28</td><td>—</td><td>1A/1B、2A/2B → 42 步进 #1</td><td>4 芯粗线</td><td>万用表蜂鸣档找同相；接反只会反转</td></tr>
+  </table>
+
+  <h3>C 组 · 泵驱动</h3>
+  <table>
+    <tr><th>线号</th><th>STM32</th><th>A4988 #2</th><th>线色</th><th>备注</th></tr>
+    <tr><td>N31</td><td>PA6 / TIM3_CH1</td><td>STEP</td><td>蓝</td><td>脉冲数直接换算加液体积</td></tr>
+    <tr><td>N32</td><td>PA7</td><td>DIR</td><td>蓝</td><td>短时反转做回吸防悬滴</td></tr>
+    <tr><td>N33</td><td>PB13</td><td>EN</td><td>蓝</td><td>低有效；急停 N04/N05 是硬件兜底</td></tr>
+    <tr><td>N34 / N35</td><td>—</td><td>RST↔SLP、MS1/2/3 → 3.3 V</td><td>灰</td><td>与 #1 相同</td></tr>
+    <tr><td>N36</td><td>万用表红表笔</td><td>Vref 电位器中心</td><td>—</td><td>测量点</td></tr>
+    <tr><td>N37 / N38</td><td>—</td><td>1A/1B、2A/2B → 42 步进 #2</td><td>4 芯粗线</td><td>泵电机</td></tr>
+  </table>
+
+  <h3>D 组 · 数据线（重点）</h3>
+  <table>
+    <tr><th>线号</th><th>起点</th><th>终点</th><th>线色 / 串接元件</th><th>状态与备注</th></tr>
+    <tr><td>N41</td><td>STM32 PA2（USART2_TX）</td><td>K210 UART1_RX</td><td>绿 + 串 100~220 Ω</td><td><span class="badge b-todo">K210 侧 IO 待确认</span>115200 8N1，TX→RX 交叉</td></tr>
+    <tr><td>N42</td><td>STM32 PA3（USART2_RX）</td><td>K210 UART1_TX</td><td>绿 + 串 100~220 Ω</td><td><span class="badge b-todo">K210 侧 IO 待确认</span>与 N41 一起构成双向链路</td></tr>
+    <tr><td>N19</td><td>STM32 GND</td><td>K210 GND</td><td>黑</td><td><span class="badge b-no">必须</span>没有共地 UART 不可能工作</td></tr>
+    <tr><td>N44</td><td>PC USB</td><td>K210 Type-C（板载 CH340）</td><td>USB 数据线</td><td><span class="badge b-ok">确认</span>跑 00/03 脚本、看串口日志；运行时可保留</td></tr>
+    <tr><td>N45</td><td>ST-Link SWDIO</td><td>STM32 PA13</td><td>绿（调试虚线）</td><td><span class="badge b-ok">确认</span>PA13 保留给 SWD，别配成 GPIO</td></tr>
+    <tr><td>N46</td><td>ST-Link SWCLK</td><td>STM32 PA14</td><td>绿（调试虚线）</td><td><span class="badge b-ok">确认</span></td></tr>
+    <tr><td>N47</td><td>ST-Link NRST</td><td>STM32 NRST</td><td>绿（调试虚线）</td><td><span class="badge b-ok">建议</span>支持 Connect under reset</td></tr>
+    <tr><td>N12</td><td>STM32 3.3 V</td><td>ST-Link VTref</td><td>红</td><td><span class="badge b-todo">待确认</span>克隆头引脚定义各异，按丝印接；<b>别再从 ST-Link 取 3.3 V 供电</b></td></tr>
+    <tr><td>N50</td><td><b>外接 USB-TTL</b> 的 TX / RX（本板无板载 CH340）</td><td>PA10 / PA9 + BOOT0=1、BOOT1=0、复位</td><td>—</td><td><span class="badge b-todo">可选备用</span>ROM bootloader 走 USART1（8E1、自动波特率）。PA9/PA10 是干净排针，K210 走 USART2 不受影响；下载主用 SWD，此路需另购 USB-TTL 模块</td></tr>
+  </table>
+
+  <h3>E 组 · 限位</h3>
+  <table>
+    <tr><th>线号</th><th>电路</th><th>元件</th><th>备注</th></tr>
+    <tr><td>N51</td><td>3.3 V → 10 kΩ → 节点 A → PA4；节点 A → 上限位开关 → GND；节点 A → 100 nF → GND</td><td>10 kΩ ×1、100 nF ×1、微动开关 ×1</td><td>EXTI4；启用内部上拉可省 10 kΩ</td></tr>
+    <tr><td>N52</td><td>同上 → PA5 → 下限位 / 零位</td><td>10 kΩ ×1、100 nF ×1、微动开关 ×1</td><td>EXTI5；上电回零建绝对坐标</td></tr>
+  </table>
+</section>
+
+<!-- ===== 待确认与避让 ===== -->
+<section>
+  <h2>待现场确认清单（不能靠猜的 6 项）</h2>
+  <table>
+    <tr><th>#</th><th>项目</th><th>确认方法</th><th>影响</th></tr>
+    <tr><td>1</td><td><b>K210 UART1 的物理 IO 编号</b></td><td>查亚博板原理图/丝印；短接 TX-RX 做自发自收：<code>uart.write(b'ping')</code> 后 <code>uart.read()</code> 应回 <code>ping</code>；再对照 <code>00_check_board.py</code> 的 <code>fm.register(..., force=True)</code></td><td><code>config.PINS</code> 里 10/9 是占位值，错则完全收不到数据</td></tr>
+    <tr><td>2</td><td>亚博板 WiFi 模块与串口跳线复用</td><td>看板上跳线帽，选独立引出的 UART1，避开 USB-TTL 调试口</td><td>跳线错会占住串口</td></tr>
+    <tr><td>3</td><td>板子 USB 口类型与供电方案</td><td>确认 Type-C 还是 Micro-USB；<b>方案 A / B 二选一</b>。A：看 5 V 排针丝印；B：直接插 USB 且 N06–N09 全部不接。用万用表量 5 V 排针与 USB VBUS 是否直连（应为导通）</td><td>两路 5 V 并用会倒灌烧 LDO；3.3 V 排针加 5 V 会烧芯片</td></tr>
+    <tr><td>4</td><td>A4988 板上 Rsense 丝印</td><td>看采样电阻标记：<code>R100</code>=0.1 Ω、<code>R050</code>=0.05 Ω、<code>R068</code>=0.068 Ω</td><td>决定 Vref 目标值，差一倍会烧电机或丢步</td></tr>
+    <tr><td>5</td><td>ST-Link 克隆头的引脚定义</td><td>按调试器自身丝印/说明书接，不按通用 20 pin 图猜；VTref 接 3.3 V，确认板子 3.3 V 轨稳定在 3.2~3.4 V</td><td>接 5 V 会击穿 ST-Link 电平转换芯片</td></tr>
+    <tr><td>6</td><td>42 步进电机的相线配对</td><td>万用表蜂鸣档/电阻档找两组低阻线对（约 1~5 Ω），组间无穷大</td><td>接错相电机不动或抖</td></tr>
+    <tr><td>7</td><td><b>STM32 板载 USB 口类型</b>（<b>原理图已确认，无需实测</b>）</td><td>原理图：Type-C D+/D− → <code>PA12/PA11</code>，1.5K 上拉，CC 下拉，<b>无 CH340</b>；SWD 接口 H1 为 <code>3V3/SWDIO/SWCLK/GND</code>；BOOT0/BOOT1 拨码可选</td><td><b>已定案</b>：Type-C 不能直烧，下载走 SWD + ST-Link；v2 引脚分配不变</td></tr>
+  </table>
+
+  <h2>引脚避让与硬约束</h2>
+  <div class="warn">
+    <ul>
+      <li><b>定稿 v2：PA9 / PA10 空出</b>，可接外接 USB-TTL 做 printf 调试或串口下载（本板无板载 CH340，不抢线）；K210 走 USART2 的 PA2/PA3。下载统一用 <b>ST-Link SWD</b>（PA13/PA14）。</li>
+      <li><b>PA13 / PA14 保留给 SWD</b>：CubeMX 里不要配成 GPIO；BOOT0 正常运行必须 = 0，串口下载完要拨回 0 再复位，否则程序不跑。</li>
+      <li><b>VDD 只接 3.3 V</b>：A4988 的 VDD、RST/SLP、MS1/2/3 全部拉到 3.3 V，<b>绝不能接 12 V VMOT</b>。</li>
+      <li><b>MS1/2/3 不要悬空</b>：不同克隆板的内部上下拉方向相反（有的悬空=全步，有的=1/16），必须显式接 3.3 V 或 GND。</li>
+      <li><b>EN 低有效</b>：上电默认输出高电平禁用两块驱动，软件自检通过后才拉低；急停 N04/N05 是独立硬件断路。</li>
+      <li><b>独立供电 ≠ 不共地</b>：K210 的 5 V 正极独立，但 GND 必须接到星型共地点（N19），否则 UART 无参考电平。</li>
+      <li><b>板载 USB 供电与外部 5 V 排针二选一</b>：两者 VBUS 直连、无防倒灌，同时接会烧 LDO 或充电器；<code>3.3 V</code> 排针也绝不能加 5 V。选方案 B 时 N06/N07/N08/N09 全部不接。</li>
+      <li><b>原理图确认本板 Type-C 为原生 USB（PA11/PA12），无 ROM USB DFU</b> → 不能直接烧录；串口下载须外接 USB-TTL 到 <code>A09/A10</code> + BOOT0=1（8E1）。PA9/PA10 无芯片占用，与 K210 的 USART2 互不干扰。</li>
+      <li><b>PC13 不是 5 V 容忍引脚</b>：所有逻辑一律 3.3 V；不要把任何 5 V 信号接进 STM32 IO。</li>
+      <li><b>通电状态禁止插拔电机线</b>：会永久损坏 A4988；调 Vref 时先断开电机，只给逻辑与驱动供电。</li>
+    </ul>
+  </div>
+
+  <h2>上电前万用表测量点</h2>
+  <table>
+    <tr><th>测哪里</th><th>期望值</th><th>异常处理</th></tr>
+    <tr><td>12 V 电源 V+ 对 V−</td><td>11.8~12.3 V</td><td>低于 11.5 V 查电源功率与线径</td></tr>
+    <tr><td>Buck OUT 对 GND（仅方案 A）</td><td>4.9~5.1 V</td><td>先调好再接 STM32；方案 B 时此模块不存在</td></tr>
+    <tr><td>板载 USB VBUS 对 GND（仅方案 B）</td><td>4.9~5.1 V</td><td>同时量 5 V 排针：若有电压说明另有外部 5 V 灌入，必须断开</td></tr>
+    <tr><td>STM32 3.3 V 对 GND</td><td>3.2~3.4 V</td><td>偏低会让 ST-Link 识别失败</td></tr>
+    <tr><td>A4988 Vref 对 GND（两块）</td><td>0.8~0.96 V（R100、限流 1.0~1.2 A）</td><td>按实际 Rsense 重算 <code>Vref = I × 8 × Rsense</code></td></tr>
+    <tr><td>MS1/2/3、RST/SLP 对 GND</td><td>≈3.3 V</td><td>若为 0 或浮空，接线错</td></tr>
+    <tr><td>K210 GND ↔ STM32 GND</td><td>蜂鸣档导通</td><td>不导通 UART 一定不通</td></tr>
+    <tr><td>急停按下时 N05 对 GND</td><td>0 V</td><td>不为 0 说明急停没串进回路</td></tr>
+    <tr><td>限位未触发 / 触发</td><td>≈3.3 V / ≈0 V</td><td>反了就调换常开常闭端</td></tr>
+  </table>
+
+  <h2>逐线核对（接完打勾）</h2>
+  <ul class="chk">
+    <li><input type="checkbox">供电方案已二选一：A 接 Buck（N06–N09），或 B 接板载 USB（N08b），两者不同时</li>
+    <li><input type="checkbox">A 组电源与地：N01–N19、N48 全部到位（方案 B 跳过 N06–N09）</li>
+    <li><input type="checkbox">两颗 100 µF 电解极性正确、紧靠模块</li>
+    <li><input type="checkbox">VDD / RST / SLP / MS 全部 3.3 V，无一处接 12 V</li>
+    <li><input type="checkbox">B / C 组控制信号与电机相线逐根蜂鸣复核</li>
+    <li><input type="checkbox">N41 / N42 交叉正确、串阻已加、N19 共地导通</li>
+    <li><input type="checkbox">K210 UART 物理 IO 已自发自收验证</li>
+    <li><input type="checkbox">ST-Link SWD 能识别芯片，且未与 Buck 双电源并联</li>
+    <li><input type="checkbox">E 组限位触发电平正确，EXTI 能进中断</li>
+    <li><input type="checkbox">急停硬件断泵实测有效</li>
+    <li><input type="checkbox">BOOT0 = 0，EN 上电禁用，程序刷入后再使能</li>
+  </ul>
+</section>
+
+<footer>引脚级电路接线图 · 与 assembly.html、README §2.4–2.7 配套 ｜ 标注「待确认」的项必须现场验证后才能上电联调</footer>
+
+</div>
+</body>
+</html>
